@@ -62,6 +62,7 @@ interface EducationRow {
   dates: string
   institution: string
   degree: string
+  logo_url: string
 }
 
 interface ExperienceRow {
@@ -159,7 +160,7 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
       FROM profile_settings WHERE id = 1
     `,
     sql`
-      SELECT dates, institution, degree
+      SELECT dates, institution, degree, logo_url
       FROM education ORDER BY sort_order ASC, id ASC
     `,
     sql`
@@ -196,6 +197,7 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
       dates: e.dates,
       institution: e.institution,
       degree: e.degree,
+      logoUrl: e.logo_url || undefined,
     })),
     experienceTimeline: (expRows as unknown as ExperienceRow[]).map((e) => ({
       dates: e.dates,
@@ -378,8 +380,8 @@ export async function savePortfolioProfile(
     txn`DELETE FROM education`,
     ...validEducation.map(
       (edu, index) => txn`
-        INSERT INTO education (dates, institution, degree, sort_order)
-        VALUES (${edu.dates.trim()}, ${edu.institution.trim()}, ${edu.degree.trim()}, ${index})
+        INSERT INTO education (dates, institution, degree, logo_url, sort_order)
+        VALUES (${edu.dates.trim()}, ${edu.institution.trim()}, ${edu.degree.trim()}, ${edu.logoUrl?.trim() ?? ""}, ${index})
       `
     ),
     txn`DELETE FROM experience`,

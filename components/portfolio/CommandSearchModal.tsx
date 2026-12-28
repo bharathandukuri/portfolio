@@ -8,6 +8,7 @@ import {
   Compass,
   FolderGit2,
   Moon,
+  Music2,
   Search,
   Sun,
 } from "lucide-react"
@@ -81,6 +82,17 @@ function SearchDialogContent({
         run: () => {
           onClose()
           router.push("/projects")
+        },
+      },
+      {
+        id: "page-songs",
+        group: "Pages",
+        title: "Song of the Day",
+        meta: "/songs",
+        icon: <Music2 className="h-4 w-4 text-tg-accent" />,
+        run: () => {
+          onClose()
+          router.push("/songs")
         },
       },
       ...projects.map((project) => ({

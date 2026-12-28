@@ -9,15 +9,18 @@ import { useTheme } from "next-themes"
 
 import type { AccentColorId } from "@/data/garden"
 import type { PortfolioProfileData } from "@/lib/portfolio-repo"
+import type { DailySong } from "@/lib/songs-repo"
 import { MinimalMarkdown } from "@/components/minimal-markdown"
 import { useMounted } from "@/hooks/use-mounted"
 import { ColorSwatchPicker } from "./ColorSwatchPicker"
+import { SidebarSongWidget } from "./SidebarSongWidget"
 import { GitHubGlyph, LinkedInGlyph } from "./SocialGlyphs"
 
-export type GardenSectionId = "about" | "projects"
+export type GardenSectionId = "about" | "projects" | "songs"
 
 interface GardenSidebarProps {
   profile: PortfolioProfileData
+  currentSong: DailySong | null
   accent: AccentColorId
   onChangeAccent: (accent: AccentColorId) => void
   onOpenSearch: () => void
@@ -126,6 +129,7 @@ const NAV_ITEMS: Array<{
 
 export function GardenSidebar({
   profile,
+  currentSong,
   accent,
   onChangeAccent,
   onOpenSearch,
@@ -137,9 +141,11 @@ export function GardenSidebar({
 
   const activeSection: GardenSectionId | null = pathname.startsWith("/admin")
     ? null
-    : pathname.startsWith("/projects") || pathname.startsWith("/articles")
-      ? "projects"
-      : "about"
+    : pathname.startsWith("/songs")
+      ? "songs"
+      : pathname.startsWith("/projects") || pathname.startsWith("/articles")
+        ? "projects"
+        : "about"
 
   return (
     <aside className="sticky top-0 hidden h-screen w-[260px] min-w-[260px] overflow-y-auto border-r border-tg-border bg-tg-sidebar/80 backdrop-blur-xl min-[1020px]:flex min-[1020px]:flex-col">
@@ -217,6 +223,9 @@ export function GardenSidebar({
           })}
         </nav>
       </section>
+
+      {/* Song of the Day Widget */}
+      <SidebarSongWidget song={currentSong} />
 
       {/* Bottom Pinned Footer inside Sidebar */}
       <div className="mt-auto">

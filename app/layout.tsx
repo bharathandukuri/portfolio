@@ -9,9 +9,11 @@ import "../styles/bharath-ui.css"
 
 import "./globals.css"
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell"
+import { PwaRegister } from "@/components/providers/pwa-register"
 import { QueryProvider } from "@/components/providers/query-provider"
 import { ThemeProvider } from "@/components/theme-provider"
 import { getPortfolioProfile, getPortfolioSnapshot } from "@/lib/portfolio-repo"
+import { getCurrentDailySong } from "@/lib/songs-repo"
 
 export const dynamic = "force-dynamic"
 
@@ -20,8 +22,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${profile.fullName} — Software Engineering Portfolio`,
     description: profile.bioSummary || profile.tagline,
+    appleWebApp: {
+      capable: true,
+      title: profile.siteName,
+      statusBarStyle: "black-translucent",
+    },
     icons: {
       icon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1013'/%3E%3Crect x='7' y='6' width='18' height='20' rx='2' fill='%23e5a95c'/%3E%3Crect x='11' y='6' width='10' height='7' fill='%230e1013'/%3E%3Crect x='10' y='17' width='12' height='7' fill='%230e1013'/%3E%3C/svg%3E",
+      apple: "/icons/icon-192.png",
     },
   }
 }
@@ -41,7 +49,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
-  const snapshot = await getPortfolioSnapshot()
+  const [snapshot, currentSong] = await Promise.all([
+    getPortfolioSnapshot(),
+    getCurrentDailySong(),
+  ])
 
   return (
     <html
@@ -62,11 +73,13 @@ export default async function RootLayout({
           >
             <PortfolioShell
               profile={snapshot.profile}
+              currentSong={currentSong}
               projects={snapshot.projects}
               articles={snapshot.articles}
             >
               {children}
             </PortfolioShell>
+            <PwaRegister />
           </ThemeProvider>
         </QueryProvider>
       </body>

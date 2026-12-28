@@ -163,11 +163,16 @@ export function GardenHero({ profile }: GardenHeroProps) {
                   {profile.educationTimeline.map((edu, index) => (
                     <li
                       key={`${edu.dates}-${edu.institution}-${index}`}
-                      className="flex flex-col gap-0.5 min-[800px]:flex-row min-[800px]:items-baseline min-[800px]:gap-4"
+                      className="flex items-start gap-3"
                     >
-                      <span className="w-[104px] min-w-[104px] shrink-0 font-mono text-[0.8rem] text-tg-muted tabular-nums">
-                        {edu.dates}
-                      </span>
+                      {edu.logoUrl && (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={edu.logoUrl}
+                          alt={`${edu.institution} logo`}
+                          className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                        />
+                      )}
 
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold text-tg-strong">
@@ -176,6 +181,9 @@ export function GardenHero({ profile }: GardenHeroProps) {
                         <p className="m-0 mt-0.5 text-[0.94rem] leading-[1.5] text-tg-muted">
                           {edu.degree}
                         </p>
+                        <div className="mt-0.5 font-mono text-[0.76rem] text-tg-muted tabular-nums">
+                          {edu.dates}
+                        </div>
                       </div>
                     </li>
                   ))}
@@ -244,19 +252,30 @@ export function GardenHero({ profile }: GardenHeroProps) {
             {profile.educationTimeline.map((edu, index) => (
               <li
                 key={`${edu.dates}-${edu.institution}-${index}`}
-                className="flex flex-col gap-1 min-[700px]:flex-row min-[700px]:items-baseline min-[700px]:gap-4"
+                className="flex flex-col gap-1.5 min-[700px]:flex-row min-[700px]:items-start min-[700px]:gap-4"
               >
-                <span className="w-[138px] shrink-0 font-mono text-[0.78rem] font-medium text-tg-muted tabular-nums">
+                <span className="w-[138px] shrink-0 pt-0.5 font-mono text-[0.78rem] font-medium text-tg-muted tabular-nums">
                   {edu.dates}
                 </span>
 
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-tg-strong">
-                    {edu.institution}
+                <div className="flex min-w-0 flex-1 items-start gap-3">
+                  {edu.logoUrl && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={edu.logoUrl}
+                      alt={`${edu.institution} logo`}
+                      className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                    />
+                  )}
+
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-tg-strong">
+                      {edu.institution}
+                    </div>
+                    <p className="m-0 mt-0.5 text-[0.94rem] leading-[1.5] text-tg-muted">
+                      {edu.degree}
+                    </p>
                   </div>
-                  <p className="m-0 mt-0.5 text-[0.94rem] leading-[1.5] text-tg-muted">
-                    {edu.degree}
-                  </p>
                 </div>
               </li>
             ))}

@@ -98,6 +98,13 @@ export function ProfileEditorTab({
     src: string | null
   }>({ open: false, file: null, src: null })
 
+  const [eduLogoEditor, setEduLogoEditor] = React.useState<{
+    open: boolean
+    eduIndex: number | null
+    file: File | null
+    src: string | null
+  }>({ open: false, eduIndex: null, file: null, src: null })
+
   const [moreAboutMode, setMoreAboutMode] =
     React.useState<MarkdownViewMode>("split")
 
@@ -797,6 +804,7 @@ export function ProfileEditorTab({
                           dates: "",
                           institution: "",
                           degree: "",
+                          logoUrl: "",
                         })
                       }
                     >
@@ -806,7 +814,7 @@ export function ProfileEditorTab({
                   </div>
 
                   <div className="space-y-3">
-                    {eduArray.state.value.map((_, index) => (
+                    {eduArray.state.value.map((edu, index) => (
                       <div
                         key={index}
                         className="rounded-lg border border-tg-border bg-tg-bg/60 p-3.5"
@@ -858,6 +866,98 @@ export function ProfileEditorTab({
                         </div>
 
                         <FieldGroup>
+                          <div className="flex flex-wrap items-end gap-3">
+                            {edu.logoUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={edu.logoUrl}
+                                alt={edu.institution || "College logo"}
+                                className="h-10 w-10 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                              />
+                            ) : (
+                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed border-tg-border bg-tg-card font-mono text-[10px] text-tg-muted">
+                                1:1
+                              </div>
+                            )}
+
+                            <div className="min-w-[200px] flex-1">
+                              <form.AppField
+                                name={`educationTimeline[${index}].logoUrl`}
+                              >
+                                {(field) => (
+                                  <field.TextField
+                                    label="College / University Logo URL (or upload 1:1)"
+                                    placeholder="https://example.com/college-logo.png"
+                                  />
+                                )}
+                              </form.AppField>
+                            </div>
+
+                            <div className="flex items-center gap-2 pb-0.5">
+                              <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-tg-border bg-tg-card px-3 text-xs font-medium whitespace-nowrap text-tg-strong transition-colors hover:border-tg-accent hover:text-tg-accent">
+                                <Upload className="h-3.5 w-3.5" />
+                                <span>Upload</span>
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  className="hidden"
+                                  onChange={(e) => {
+                                    const file = e.target.files?.[0]
+                                    e.target.value = ""
+                                    if (!file || !file.type.startsWith("image/"))
+                                      return
+                                    setEduLogoEditor({
+                                      open: true,
+                                      eduIndex: index,
+                                      file,
+                                      src: null,
+                                    })
+                                  }}
+                                />
+                              </label>
+                              {edu.logoUrl && (
+                                <>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon-sm"
+                                    onClick={() =>
+                                      setEduLogoEditor({
+                                        open: true,
+                                        eduIndex: index,
+                                        file: null,
+                                        src: edu.logoUrl || null,
+                                      })
+                                    }
+                                    title="Crop logo (1:1)"
+                                    aria-label="Edit college logo"
+                                  >
+                                    <Crop className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon-sm"
+                                    onClick={() =>
+                                      form.setFieldValue(
+                                        "educationTimeline",
+                                        form.state.values.educationTimeline.map(
+                                          (item, i) =>
+                                            i === index
+                                              ? { ...item, logoUrl: "" }
+                                              : item
+                                        )
+                                      )
+                                    }
+                                    aria-label="Remove college logo"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+
                           <div className="grid grid-cols-1 gap-3 sm:grid-cols-[150px_1fr]">
                             <form.AppField
                               name={`educationTimeline[${index}].dates`}
@@ -1118,6 +1218,38 @@ export function ProfileEditorTab({
           form.setFieldValue("heroIllustration", "custom")
           form.setFieldValue("heroIllustrationUrl", result.dataUrl)
           setHeroImgEditor({ open: false, file: null, src: null })
+        }}
+      />
+
+      <ImageEditorDialog
+        open={eduLogoEditor.open}
+        onOpenChange={(open) =>
+          setEduLogoEditor((prev) => ({ ...prev, open }))
+        }
+        title="Crop College / University Logo (1:1)"
+        emptyTitle="Upload College Logo"
+        initialFile={eduLogoEditor.file}
+        initialSrc={eduLogoEditor.src}
+        aspectPresets={["1:1"]}
+        defaultAspect="1:1"
+        allowAltText={false}
+        submitLabel="Apply Logo"
+        onApply={(result) => {
+          if (eduLogoEditor.eduIndex !== null) {
+            const targetIdx = eduLogoEditor.eduIndex
+            form.setFieldValue(
+              "educationTimeline",
+              form.state.values.educationTimeline.map((item, i) =>
+                i === targetIdx ? { ...item, logoUrl: result.dataUrl } : item
+              )
+            )
+          }
+          setEduLogoEditor({
+            open: false,
+            eduIndex: null,
+            file: null,
+            src: null,
+          })
         }}
       />
     </form>

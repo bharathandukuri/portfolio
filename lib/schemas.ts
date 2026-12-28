@@ -46,6 +46,7 @@ export const educationEntrySchema = z.object({
   dates: z.string().trim().min(1, "Dates are required."),
   institution: z.string().trim().min(1, "Institution is required."),
   degree: z.string().trim().min(1, "Degree is required."),
+  logoUrl: z.string().trim().optional(),
 })
 
 export const experienceEntrySchema = z.object({
@@ -129,6 +130,24 @@ export const togglePinSchema = z.object({
     highlight: z.boolean(),
   }),
 })
+
+export const dailySongSchema = z.object({
+  songDate: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD format."),
+  title: z.string().trim().min(1, "Song title is required."),
+  artist: z.string().trim(),
+  url: requiredUrlSchema,
+  thumbnailUrl: optionalUrlSchema,
+  note: z.string().trim(),
+})
+
+export const songLookupSchema = z.object({
+  url: z.string().trim().min(1, "Paste a YouTube Music link."),
+})
+
+export type DailySongFormValues = z.infer<typeof dailySongSchema>
 
 export type ProfileFormValues = z.infer<typeof profileSchema>
 export type ProjectFormValues = z.infer<typeof projectSchema>

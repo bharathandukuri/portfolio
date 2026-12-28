@@ -13,6 +13,7 @@ import {
   changeAdminPasscodeApi,
   fetchAdminProfile,
   fetchAdminProjects,
+  fetchAdminSongs,
   fetchAdminStatus,
   getApiErrorMessage,
   logoutAdmin,
@@ -22,6 +23,7 @@ import { AdminAuthGate } from "./AdminAuthGate"
 import { AdminSidebar, type AdminTab } from "./AdminSidebar"
 import { ProfileEditorTab } from "./ProfileEditorTab"
 import { ProjectsEditorTab } from "./ProjectsEditorTab"
+import { SongsEditorTab } from "./SongsEditorTab"
 
 interface AdminWorkspaceProps {
   initialConfigured: boolean
@@ -118,6 +120,7 @@ export function AdminWorkspace({
     void logoutAdmin()
     queryClient.removeQueries({ queryKey: adminQueryKeys.profile })
     queryClient.removeQueries({ queryKey: adminQueryKeys.projects })
+    queryClient.removeQueries({ queryKey: adminQueryKeys.songs })
   }, [queryClient])
 
   const profileQuery = useQuery({
@@ -131,6 +134,23 @@ export function AdminWorkspace({
     queryFn: fetchAdminProjects,
     enabled: authenticated,
   })
+
+  const songsQuery = useQuery({
+    queryKey: adminQueryKeys.songs,
+    queryFn: fetchAdminSongs,
+    enabled: authenticated,
+  })
+
+  const todayKey = React.useMemo(
+    () =>
+      new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date()),
+    []
+  )
 
   const handleAuthenticated = React.useCallback(async () => {
     const status = await fetchAdminStatus()
@@ -147,6 +167,10 @@ export function AdminWorkspace({
           queryKey: adminQueryKeys.projects,
           queryFn: fetchAdminProjects,
         }),
+        queryClient.fetchQuery({
+          queryKey: adminQueryKeys.songs,
+          queryFn: fetchAdminSongs,
+        }),
       ])
       router.refresh()
     }
@@ -158,6 +182,7 @@ export function AdminWorkspace({
       setAuthenticated(false)
       queryClient.removeQueries({ queryKey: adminQueryKeys.profile })
       queryClient.removeQueries({ queryKey: adminQueryKeys.projects })
+      queryClient.removeQueries({ queryKey: adminQueryKeys.songs })
       toast.success("Signed out.")
     },
   })
@@ -178,6 +203,7 @@ export function AdminWorkspace({
 
   const profile = profileQuery.data
   const projects = projectsQuery.data
+  const songs = songsQuery.data ?? []
 
   if (!profile || !projects) {
     return (
@@ -197,6 +223,7 @@ export function AdminWorkspace({
         activeTab={activeTab}
         experienceCount={profile.experienceTimeline.length}
         projectsCount={projects.length}
+        songsCount={songs.length}
         onSelectTab={setActiveTab}
         onLogout={() => logoutMutation.mutate()}
       />
@@ -225,6 +252,16 @@ export function AdminWorkspace({
               projects={projects}
               githubUrlFallback={profile.githubUrl}
               onProjectsUpdated={() => {
+                router.refresh()
+              }}
+            />
+          )}
+
+          {activeTab === "songs" && (
+            <SongsEditorTab
+              songs={songs}
+              todayKey={todayKey}
+              onSongsUpdated={() => {
                 router.refresh()
               }}
             />

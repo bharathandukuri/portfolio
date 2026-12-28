@@ -52,6 +52,7 @@ export interface EducationEntry {
   dates: string
   institution: string
   degree: string
+  logoUrl?: string
 }
 
 export interface ExperienceEntry {

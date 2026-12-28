@@ -114,8 +114,14 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
       dates TEXT NOT NULL,
       institution TEXT NOT NULL,
       degree TEXT NOT NULL,
+      logo_url TEXT NOT NULL DEFAULT '',
       sort_order INTEGER NOT NULL DEFAULT 0
     )
+  `
+
+  await sql`
+    ALTER TABLE education
+    ADD COLUMN IF NOT EXISTS logo_url TEXT NOT NULL DEFAULT ''
   `
 
   await sql`
@@ -179,6 +185,19 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
   await sql`
     ALTER TABLE projects
     ALTER COLUMN pinned_order SET DEFAULT 0
+  `
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS daily_songs (
+      id SERIAL PRIMARY KEY,
+      song_date TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      artist TEXT NOT NULL DEFAULT '',
+      url TEXT NOT NULL,
+      thumbnail_url TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
   `
 
   const generatedSecret = crypto.randomBytes(32).toString("hex")

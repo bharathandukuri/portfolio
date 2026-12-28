@@ -7,6 +7,7 @@ import { MotionConfig } from "motion/react"
 import type { GardenArticle, GardenProject } from "@/data/garden"
 import { useGardenAccent } from "@/hooks/use-garden-accent"
 import type { PortfolioProfileData } from "@/lib/portfolio-repo"
+import type { DailySong } from "@/lib/songs-repo"
 import { Toaster } from "@/components/ui/sonner"
 import { CommandSearchModal } from "./CommandSearchModal"
 import { GardenAmbientBackground } from "./GardenAmbientBackground"
@@ -18,6 +19,7 @@ import { SmoothScroll } from "./SmoothScroll"
 
 interface PortfolioShellProps {
   profile: PortfolioProfileData
+  currentSong: DailySong | null
   projects: GardenProject[]
   articles: GardenArticle[]
   children: React.ReactNode
@@ -25,6 +27,7 @@ interface PortfolioShellProps {
 
 function PortfolioFrame({
   profile,
+  currentSong,
   projects,
   articles,
   children,
@@ -32,7 +35,8 @@ function PortfolioFrame({
   const pathname = usePathname()
   const [accent, setAccent] = useGardenAccent()
   const [searchOpen, setSearchOpen] = React.useState(false)
-  const isAdmin = pathname.startsWith("/admin")
+  const isStandalone =
+    pathname.startsWith("/admin") || pathname.startsWith("/share-song")
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -51,12 +55,13 @@ function PortfolioFrame({
       <GardenAmbientBackground />
       <GardenCursor />
 
-      {isAdmin ? (
+      {isStandalone ? (
         <div className="relative z-10 min-h-screen">{children}</div>
       ) : (
         <div className="relative z-10 min-[1020px]:grid min-[1020px]:grid-cols-[260px_1fr]">
           <GardenSidebar
             profile={profile}
+            currentSong={currentSong}
             accent={accent}
             onChangeAccent={setAccent}
             onOpenSearch={() => setSearchOpen(true)}

@@ -11,6 +11,7 @@ import {
   KeyRound,
   LogOut,
   Moon,
+  Music2,
   Sun,
   User,
 } from "lucide-react"
@@ -27,6 +28,7 @@ export type AdminTab =
   | "experience"
   | "education-skills"
   | "projects"
+  | "songs"
   | "security"
 
 interface AdminSidebarProps {
@@ -34,6 +36,7 @@ interface AdminSidebarProps {
   activeTab: AdminTab
   experienceCount: number
   projectsCount: number
+  songsCount: number
   onSelectTab: (tab: AdminTab) => void
   onLogout: () => void
 }
@@ -51,6 +54,7 @@ const ADMIN_ITEMS: Array<{
     icon: GraduationCap,
   },
   { id: "projects", label: "Projects", icon: FolderGit2 },
+  { id: "songs", label: "Song of the Day", icon: Music2 },
   { id: "security", label: "Security", icon: KeyRound },
 ]
 
@@ -59,6 +63,7 @@ export function AdminSidebar({
   activeTab,
   experienceCount,
   projectsCount,
+  songsCount,
   onSelectTab,
   onLogout,
 }: AdminSidebarProps) {
@@ -70,6 +75,7 @@ export function AdminSidebar({
   const getBadge = (id: AdminTab): number | null => {
     if (id === "experience") return experienceCount
     if (id === "projects") return projectsCount
+    if (id === "songs") return songsCount
     return null
   }
 

@@ -2,11 +2,14 @@ import axios from "axios"
 
 import type { GardenProject } from "@/data/garden"
 import type { PortfolioProfileData } from "@/lib/portfolio-repo"
+import type { DailySong } from "@/lib/songs-repo"
 import type {
   ChangePasscodeValues,
+  DailySongFormValues,
   ProfileFormValues,
   ProjectFormValues,
 } from "@/lib/schemas"
+import type { YtMusicMetadata } from "@/lib/yt-music"
 
 export const apiClient = axios.create({
   baseURL: "/api",
@@ -39,6 +42,7 @@ export const adminQueryKeys = {
   auth: ["admin", "auth"] as const,
   profile: ["admin", "profile"] as const,
   projects: ["admin", "projects"] as const,
+  songs: ["admin", "songs"] as const,
 }
 
 export interface AdminAuthStatus {
@@ -147,4 +151,35 @@ export async function reorderAdminPinnedProjects(
     { reorderPinnedSlugs }
   )
   return data.projects
+}
+
+export async function fetchAdminSongs(): Promise<DailySong[]> {
+  const { data } = await apiClient.get<{ songs: DailySong[] }>("/admin/songs")
+  return data.songs
+}
+
+export async function lookupYtMusicSong(url: string): Promise<YtMusicMetadata> {
+  const { data } = await apiClient.post<{ metadata: YtMusicMetadata }>(
+    "/admin/songs",
+    { action: "lookup", url }
+  )
+  return data.metadata
+}
+
+export async function saveAdminSong(
+  song: DailySongFormValues
+): Promise<DailySong[]> {
+  const { data } = await apiClient.post<{ songs: DailySong[] }>(
+    "/admin/songs",
+    { song }
+  )
+  return data.songs
+}
+
+export async function deleteAdminSong(id: number): Promise<DailySong[]> {
+  const { data } = await apiClient.delete<{ songs: DailySong[] }>(
+    "/admin/songs",
+    { params: { id } }
+  )
+  return data.songs
 }

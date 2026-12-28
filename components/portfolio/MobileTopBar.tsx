@@ -41,9 +41,11 @@ export function MobileTopBar({
 
   const activeSection: GardenSectionId | null = pathname.startsWith("/admin")
     ? null
-    : pathname.startsWith("/projects") || pathname.startsWith("/articles")
-      ? "projects"
-      : "about"
+    : pathname.startsWith("/songs")
+      ? "songs"
+      : pathname.startsWith("/projects") || pathname.startsWith("/articles")
+        ? "projects"
+        : "about"
 
   React.useEffect(() => {
     const bars = [mobileBarRef.current, desktopBarRef.current].filter(
@@ -71,6 +73,7 @@ export function MobileTopBar({
   const links: Array<{ id: GardenSectionId; href: string; label: string }> = [
     { id: "about", href: "/", label: "About" },
     { id: "projects", href: "/projects", label: "Projects" },
+    { id: "songs", href: "/songs", label: "Song of the Day" },
   ]
 
   return (
