@@ -4,8 +4,6 @@ import "@fontsource-variable/google-sans-flex/slnt.css"
 import "@fontsource-variable/google-sans-code"
 import "@fontsource-variable/google-sans-code/wght-italic.css"
 import "lenis/dist/lenis.css"
-import "../styles/typeset.css"
-import "../styles/bharath-ui.css"
 
 import "./globals.css"
 import { PortfolioShell } from "@/components/portfolio/PortfolioShell"
