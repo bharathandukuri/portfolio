@@ -22,7 +22,9 @@ interface GardenHeroProps {
   profile: PortfolioProfileData
 }
 
-export function GardenHero({ profile }: GardenHeroProps) {
+export const GardenHero = React.memo(function GardenHero({
+  profile,
+}: GardenHeroProps) {
   const prefersReducedMotion = useReducedMotion()
   const heroRef = React.useRef<HTMLElement | null>(null)
   const mascotRef = React.useRef<HTMLDivElement | null>(null)
@@ -70,8 +72,18 @@ export function GardenHero({ profile }: GardenHeroProps) {
   )
 
   const hasExperience = profile.experienceTimeline.length > 0
-  const nonEmptySkillGroups = profile.skillGroups.filter(
-    (group) => group.items.length > 0
+  const nonEmptySkillGroups = React.useMemo(
+    () => profile.skillGroups.filter((group) => group.items.length > 0),
+    [profile.skillGroups]
+  )
+  const resumeUrl = React.useMemo(
+    () =>
+      profile.resume
+        ? profile.resume.sourceType === "url" && profile.resume.externalUrl
+          ? profile.resume.externalUrl
+          : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
+        : null,
+    [profile.resume]
   )
 
   return (
@@ -234,15 +246,10 @@ export function GardenHero({ profile }: GardenHeroProps) {
                 </a>
               </MagneticButton>
 
-              {profile.resume && (
+              {resumeUrl && (
                 <MagneticButton strength={4}>
                   <a
-                    href={
-                      profile.resume.sourceType === "url" &&
-                      profile.resume.externalUrl
-                        ? profile.resume.externalUrl
-                        : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
-                    }
+                    href={resumeUrl}
                     target="_blank"
                     rel="noreferrer"
                     data-cursor="card"
@@ -356,4 +363,4 @@ export function GardenHero({ profile }: GardenHeroProps) {
       )}
     </header>
   )
-}
+})

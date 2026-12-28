@@ -5,7 +5,8 @@ import { useReducedMotion } from "motion/react"
 
 import { gsap, useGSAP } from "@/lib/gsap"
 
-export function GardenAmbientBackground() {
+export const GardenAmbientBackground = React.memo(
+  function GardenAmbientBackground() {
   const prefersReducedMotion = useReducedMotion()
   const rootRef = React.useRef<HTMLDivElement | null>(null)
   const pointerOrbRef = React.useRef<HTMLDivElement | null>(null)
@@ -126,4 +127,4 @@ export function GardenAmbientBackground() {
       <div className="tg-grain absolute inset-0 opacity-[0.022] mix-blend-overlay dark:opacity-[0.03]" />
     </div>
   )
-}
+})

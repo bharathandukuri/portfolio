@@ -4,11 +4,12 @@ import * as React from "react"
 
 export type HeroIllustrationKind = "moonknight" | "crt" | "custom"
 
-export function MoonKnightIllustration({
-  className = "tg-hero-image drop-shadow-sm",
-}: {
-  className?: string
-}) {
+export const MoonKnightIllustration = React.memo(
+  function MoonKnightIllustration({
+    className = "tg-hero-image drop-shadow-sm",
+  }: {
+    className?: string
+  }) {
   return (
     <svg
       viewBox="0 0 240 210"
@@ -131,9 +132,9 @@ export function MoonKnightIllustration({
       </g>
     </svg>
   )
-}
+})
 
-export function CozyDeskMascot({
+export const CozyDeskMascot = React.memo(function CozyDeskMascot({
   className = "tg-hero-image drop-shadow-sm",
 }: {
   className?: string
@@ -215,7 +216,7 @@ export function CozyDeskMascot({
       />
     </svg>
   )
-}
+})
 
 interface HeroIllustrationProps {
   kind: HeroIllustrationKind
@@ -223,7 +224,7 @@ interface HeroIllustrationProps {
   className?: string
 }
 
-export function HeroIllustration({
+export const HeroIllustration = React.memo(function HeroIllustration({
   kind,
   customUrl,
   className = "tg-hero-image drop-shadow-sm",
@@ -244,4 +245,4 @@ export function HeroIllustration({
   }
 
   return <MoonKnightIllustration className={className} />
-}
+})

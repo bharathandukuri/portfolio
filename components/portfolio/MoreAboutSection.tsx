@@ -10,7 +10,9 @@ interface MoreAboutSectionProps {
   content: string
 }
 
-export function MoreAboutSection({ content }: MoreAboutSectionProps) {
+export const MoreAboutSection = React.memo(function MoreAboutSection({
+  content,
+}: MoreAboutSectionProps) {
   const prefersReducedMotion = useReducedMotion()
   const sectionRef = React.useRef<HTMLElement | null>(null)
 
@@ -65,4 +67,4 @@ export function MoreAboutSection({ content }: MoreAboutSectionProps) {
       />
     </section>
   )
-}
+})

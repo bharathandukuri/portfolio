@@ -11,8 +11,14 @@ interface GardenFooterProps {
   profile: PortfolioProfileData
 }
 
-export function GardenFooter({ profile }: GardenFooterProps) {
+export const GardenFooter = React.memo(function GardenFooter({
+  profile,
+}: GardenFooterProps) {
   const { scrollTo } = useSmoothScroll()
+
+  const handleScrollTop = React.useCallback(() => {
+    scrollTo(0)
+  }, [scrollTo])
 
   return (
     <footer className="mt-8 border-t border-tg-border py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[13px] min-[800px]:text-[14px]">
@@ -54,7 +60,7 @@ export function GardenFooter({ profile }: GardenFooterProps) {
 
           <button
             type="button"
-            onClick={() => scrollTo(0)}
+            onClick={handleScrollTop}
             data-cursor="card"
             data-cursor-label="Top"
             className="inline-flex items-center gap-1.5 font-medium whitespace-nowrap text-tg-muted decoration-2 underline-offset-4 transition-colors hover:text-tg-accent hover:underline"
@@ -73,4 +79,4 @@ export function GardenFooter({ profile }: GardenFooterProps) {
       </section>
     </footer>
   )
-}
+})

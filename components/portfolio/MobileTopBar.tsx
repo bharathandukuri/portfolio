@@ -24,7 +24,7 @@ interface MobileTopBarProps {
   onOpenSearch: () => void
 }
 
-export function MobileTopBar({
+export const MobileTopBar = React.memo(function MobileTopBar({
   profile,
   accent,
   onChangeAccent,
@@ -38,6 +38,28 @@ export function MobileTopBar({
   const [menuOpen, setMenuOpen] = React.useState(false)
   const mobileBarRef = React.useRef<HTMLDivElement | null>(null)
   const desktopBarRef = React.useRef<HTMLDivElement | null>(null)
+
+  const handleToggleTheme = React.useCallback(() => {
+    setTheme(isDark ? "light" : "dark")
+  }, [isDark, setTheme])
+
+  const handleToggleMenu = React.useCallback(() => {
+    setMenuOpen((prev) => !prev)
+  }, [])
+
+  const handleCloseMenu = React.useCallback(() => {
+    setMenuOpen(false)
+  }, [])
+
+  const resumeUrl = React.useMemo(
+    () =>
+      profile.resume
+        ? profile.resume.sourceType === "url" && profile.resume.externalUrl
+          ? profile.resume.externalUrl
+          : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
+        : null,
+    [profile.resume]
+  )
 
   const activeSection: GardenSectionId | null = pathname.startsWith("/admin")
     ? null
@@ -105,7 +127,7 @@ export function MobileTopBar({
 
             <button
               type="button"
-              onClick={() => setTheme(isDark ? "light" : "dark")}
+              onClick={handleToggleTheme}
               aria-label="Toggle theme"
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
             >
@@ -118,7 +140,7 @@ export function MobileTopBar({
 
             <button
               type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
+              onClick={handleToggleMenu}
               aria-label="Toggle menu"
               className="inline-flex h-9 w-9 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
             >
@@ -140,7 +162,7 @@ export function MobileTopBar({
               <Link
                 key={item.id}
                 href={item.href}
-                onClick={() => setMenuOpen(false)}
+                onClick={handleCloseMenu}
                 className={`rounded-md px-3 py-1.5 text-sm whitespace-nowrap ${
                   activeSection === item.id
                     ? "bg-tg-card font-semibold text-tg-accent"
@@ -150,17 +172,12 @@ export function MobileTopBar({
                 {item.label}
               </Link>
             ))}
-            {profile.resume && (
+            {resumeUrl && (
               <a
-                href={
-                  profile.resume.sourceType === "url" &&
-                  profile.resume.externalUrl
-                    ? profile.resume.externalUrl
-                    : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
-                }
+                href={resumeUrl}
                 target="_blank"
                 rel="noreferrer"
-                onClick={() => setMenuOpen(false)}
+                onClick={handleCloseMenu}
                 className="rounded-md px-3 py-1.5 text-sm whitespace-nowrap text-tg-muted"
               >
                 Resume
@@ -188,4 +205,4 @@ export function MobileTopBar({
       </div>
     </>
   )
-}
+})

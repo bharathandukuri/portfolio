@@ -14,7 +14,7 @@ interface ProjectCardProps {
   className?: string
 }
 
-export function ProjectCard({
+export const ProjectCard = React.memo(function ProjectCard({
   project,
   showTech = false,
   activeTech = null,
@@ -76,13 +76,13 @@ export function ProjectCard({
                         : "hover:border-tg-border-hover hover:text-tg-strong"
                     }`}
                   >
-                    #{tech}
+                    {tech}
                   </button>
                 )
               }
               return (
                 <span key={tech} className="tg-tag">
-                  #{tech}
+                  {tech}
                 </span>
               )
             })}
@@ -124,4 +124,4 @@ export function ProjectCard({
       </div>
     </article>
   )
-}
+})

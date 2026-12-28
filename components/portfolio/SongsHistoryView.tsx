@@ -20,9 +20,16 @@ function formatSongDate(dateStr: string): string {
   })
 }
 
-export function SongsHistoryView({ songs }: SongsHistoryViewProps) {
-  const current = songs[0] ?? null
-  const previous = songs.slice(1)
+export const SongsHistoryView = React.memo(function SongsHistoryView({
+  songs,
+}: SongsHistoryViewProps) {
+  const { current, previous } = React.useMemo(
+    () => ({
+      current: songs[0] ?? null,
+      previous: songs.slice(1),
+    }),
+    [songs]
+  )
 
   return (
     <div className="pt-2 min-[800px]:pt-6">
@@ -176,4 +183,4 @@ export function SongsHistoryView({ songs }: SongsHistoryViewProps) {
       )}
     </div>
   )
-}
+})

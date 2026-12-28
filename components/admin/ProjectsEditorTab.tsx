@@ -609,7 +609,7 @@ export function ProjectsEditorTab({
                       <div className="flex flex-wrap gap-1.5">
                         {techField.state.value.map((tag) => (
                           <span key={tag} className="tg-tag pr-1">
-                            <span>#{tag}</span>
+                            <span>{tag}</span>
                             <button
                               type="button"
                               onClick={() =>

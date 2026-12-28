@@ -86,10 +86,22 @@ export function ProjectsDirectory({ projects }: ProjectsDirectoryProps) {
 
   const hasActiveFilters = Boolean(query.trim()) || Boolean(selectedTech)
 
-  const resetFilters = () => {
+  const resetFilters = React.useCallback(() => {
     setQuery("")
     setSelectedTech(null)
-  }
+  }, [])
+
+  const handleToggleTech = React.useCallback((tech: string) => {
+    setSelectedTech((prev) => (prev === tech ? null : tech))
+  }, [])
+
+  const handleClearSearch = React.useCallback(() => {
+    setQuery("")
+  }, [])
+
+  const handleClearTech = React.useCallback(() => {
+    setSelectedTech(null)
+  }, [])
 
   return (
     <div ref={rootRef} className="pt-2 min-[800px]:pt-6">
@@ -140,7 +152,7 @@ export function ProjectsDirectory({ projects }: ProjectsDirectoryProps) {
             {query && (
               <button
                 type="button"
-                onClick={() => setQuery("")}
+                onClick={handleClearSearch}
                 aria-label="Clear search"
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-tg-muted hover:text-tg-strong"
               >
@@ -181,14 +193,14 @@ export function ProjectsDirectory({ projects }: ProjectsDirectoryProps) {
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => setSelectedTech(null)}
+              onClick={handleClearTech}
               className={`tg-tag cursor-pointer ${
                 !selectedTech
                   ? "!border-tg-accent !bg-tg-accent !text-tg-accent-text"
                   : "hover:border-tg-border-hover hover:text-tg-strong"
               }`}
             >
-              #all <span className="opacity-75">({projects.length})</span>
+              all <span className="opacity-75">({projects.length})</span>
             </button>
 
             {allTech.map(({ name, count }) => {
@@ -197,16 +209,14 @@ export function ProjectsDirectory({ projects }: ProjectsDirectoryProps) {
                 <button
                   key={name}
                   type="button"
-                  onClick={() =>
-                    setSelectedTech((prev) => (prev === name ? null : name))
-                  }
+                  onClick={() => handleToggleTech(name)}
                   className={`tg-tag cursor-pointer ${
                     active
                       ? "!border-tg-accent !bg-tg-accent/15 !text-tg-accent"
                       : "hover:border-tg-border-hover hover:text-tg-strong"
                   }`}
                 >
-                  #{name} <span className="opacity-65">({count})</span>
+                  {name} <span className="opacity-65">({count})</span>
                 </button>
               )
             })}
@@ -250,9 +260,7 @@ export function ProjectsDirectory({ projects }: ProjectsDirectoryProps) {
               project={project}
               showTech
               activeTech={selectedTech}
-              onToggleTech={(tech) =>
-                setSelectedTech((prev) => (prev === tech ? null : tech))
-              }
+              onToggleTech={handleToggleTech}
             />
           ))}
         </div>

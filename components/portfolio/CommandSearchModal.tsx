@@ -194,31 +194,34 @@ function SearchDialogContent({
   const clamped =
     filtered.length === 0 ? 0 : Math.min(activeIndex, filtered.length - 1)
 
-  const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key === "Escape") {
-      event.preventDefault()
-      onClose()
-      return
-    }
-    if (event.key === "ArrowDown") {
-      event.preventDefault()
-      if (filtered.length > 0) {
-        setActiveIndex((prev) => (prev + 1) % filtered.length)
+  const handleKeyDown = React.useCallback(
+    (event: React.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        onClose()
+        return
       }
-      return
-    }
-    if (event.key === "ArrowUp") {
-      event.preventDefault()
-      if (filtered.length > 0) {
-        setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length)
+      if (event.key === "ArrowDown") {
+        event.preventDefault()
+        if (filtered.length > 0) {
+          setActiveIndex((prev) => (prev + 1) % filtered.length)
+        }
+        return
       }
-      return
-    }
-    if (event.key === "Enter" && filtered[clamped]) {
-      event.preventDefault()
-      filtered[clamped].run()
-    }
-  }
+      if (event.key === "ArrowUp") {
+        event.preventDefault()
+        if (filtered.length > 0) {
+          setActiveIndex((prev) => (prev - 1 + filtered.length) % filtered.length)
+        }
+        return
+      }
+      if (event.key === "Enter" && filtered[clamped]) {
+        event.preventDefault()
+        filtered[clamped].run()
+      }
+    },
+    [clamped, filtered, onClose]
+  )
 
   return (
     <motion.div
@@ -324,7 +327,7 @@ function SearchDialogContent({
   )
 }
 
-export function CommandSearchModal({
+export const CommandSearchModal = React.memo(function CommandSearchModal({
   isOpen,
   onClose,
   projects,
@@ -343,4 +346,4 @@ export function CommandSearchModal({
       )}
     </AnimatePresence>
   )
-}
+})

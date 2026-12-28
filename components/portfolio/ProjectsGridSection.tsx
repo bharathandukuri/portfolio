@@ -24,7 +24,9 @@ interface ProjectsGridSectionProps {
   projects: ProjectSummary[]
 }
 
-export function ProjectsGridSection({ projects }: ProjectsGridSectionProps) {
+export const ProjectsGridSection = React.memo(function ProjectsGridSection({
+  projects,
+}: ProjectsGridSectionProps) {
   const prefersReducedMotion = useReducedMotion()
   const sectionRef = React.useRef<HTMLElement | null>(null)
   const pinnedProjects = React.useMemo(
@@ -105,4 +107,4 @@ export function ProjectsGridSection({ projects }: ProjectsGridSectionProps) {
       )}
     </section>
   )
-}
+})

@@ -41,6 +41,19 @@ function PortfolioFrame({
   const isStandalone =
     pathname.startsWith("/admin") || pathname.startsWith("/share-song")
 
+  const handleOpenSearch = React.useCallback(() => setSearchOpen(true), [])
+  const handleCloseSearch = React.useCallback(() => setSearchOpen(false), [])
+
+  const resumeUrl = React.useMemo(
+    () =>
+      profile.resume
+        ? profile.resume.sourceType === "url" && profile.resume.externalUrl
+          ? profile.resume.externalUrl
+          : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
+        : null,
+    [profile.resume]
+  )
+
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -67,7 +80,7 @@ function PortfolioFrame({
             currentSong={currentSong}
             accent={accent}
             onChangeAccent={setAccent}
-            onOpenSearch={() => setSearchOpen(true)}
+            onOpenSearch={handleOpenSearch}
           />
 
           <div className="flex min-h-screen min-w-0 flex-col">
@@ -75,7 +88,7 @@ function PortfolioFrame({
               profile={profile}
               accent={accent}
               onChangeAccent={setAccent}
-              onOpenSearch={() => setSearchOpen(true)}
+              onOpenSearch={handleOpenSearch}
             />
 
             <main className="mx-auto w-full max-w-[1020px] flex-1 px-4 py-5 sm:px-10 sm:py-8">
@@ -89,16 +102,10 @@ function PortfolioFrame({
 
       <CommandSearchModal
         isOpen={searchOpen}
-        onClose={() => setSearchOpen(false)}
+        onClose={handleCloseSearch}
         projects={projects}
         articles={articles}
-        resumeUrl={
-          profile.resume
-            ? profile.resume.sourceType === "url" && profile.resume.externalUrl
-              ? profile.resume.externalUrl
-              : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
-            : null
-        }
+        resumeUrl={resumeUrl}
       />
       <Toaster />
     </div>

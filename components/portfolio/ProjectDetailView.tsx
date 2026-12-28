@@ -75,7 +75,7 @@ export function ProjectDetailView({
                 href={`/projects?tag=${encodeURIComponent(tag)}`}
                 className="tg-tag transition-colors hover:border-tg-accent hover:text-tg-accent"
               >
-                #{tag}
+                {tag}
               </Link>
             ))}
           </div>

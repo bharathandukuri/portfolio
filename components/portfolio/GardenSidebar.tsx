@@ -127,7 +127,7 @@ const NAV_ITEMS: Array<{
   },
 ]
 
-export function GardenSidebar({
+export const GardenSidebar = React.memo(function GardenSidebar({
   profile,
   currentSong,
   accent,
@@ -138,6 +138,20 @@ export function GardenSidebar({
   const { resolvedTheme, setTheme } = useTheme()
   const mounted = useMounted()
   const isDark = mounted ? resolvedTheme === "dark" : true
+
+  const handleToggleTheme = React.useCallback(() => {
+    setTheme(isDark ? "light" : "dark")
+  }, [isDark, setTheme])
+
+  const resumeUrl = React.useMemo(
+    () =>
+      profile.resume
+        ? profile.resume.sourceType === "url" && profile.resume.externalUrl
+          ? profile.resume.externalUrl
+          : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
+        : null,
+    [profile.resume]
+  )
 
   const activeSection: GardenSectionId | null = pathname.startsWith("/admin")
     ? null
@@ -168,7 +182,7 @@ export function GardenSidebar({
 
             <button
               type="button"
-              onClick={() => setTheme(isDark ? "light" : "dark")}
+              onClick={handleToggleTheme}
               aria-label="Theme"
               title="Toggle theme"
               className="inline-flex h-8 w-8 items-center justify-center rounded-md text-tg-muted transition-colors hover:bg-tg-card hover:text-tg-strong"
@@ -267,14 +281,9 @@ export function GardenSidebar({
               <LinkedInGlyph />
             </a>
 
-            {profile.resume && (
+            {resumeUrl && (
               <a
-                href={
-                  profile.resume.sourceType === "url" &&
-                  profile.resume.externalUrl
-                    ? profile.resume.externalUrl
-                    : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
-                }
+                href={resumeUrl}
                 target="_blank"
                 rel="noreferrer"
                 data-cursor="card"
@@ -301,4 +310,4 @@ export function GardenSidebar({
       </div>
     </aside>
   )
-}
+})

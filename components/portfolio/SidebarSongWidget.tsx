@@ -10,7 +10,9 @@ interface SidebarSongWidgetProps {
   song: DailySong | null
 }
 
-export function SidebarSongWidget({ song }: SidebarSongWidgetProps) {
+export const SidebarSongWidget = React.memo(function SidebarSongWidget({
+  song,
+}: SidebarSongWidgetProps) {
   if (!song) {
     return null
   }
@@ -66,4 +68,4 @@ export function SidebarSongWidget({ song }: SidebarSongWidgetProps) {
       </a>
     </section>
   )
-}
+})
