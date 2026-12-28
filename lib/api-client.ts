@@ -1,0 +1,150 @@
+import axios from "axios"
+
+import type { GardenProject } from "@/data/garden"
+import type { PortfolioProfileData } from "@/lib/portfolio-repo"
+import type {
+  ChangePasscodeValues,
+  ProfileFormValues,
+  ProjectFormValues,
+} from "@/lib/schemas"
+
+export const apiClient = axios.create({
+  baseURL: "/api",
+  withCredentials: true,
+  headers: {
+    "Content-Type": "application/json",
+  },
+})
+
+export function getApiErrorMessage(
+  error: unknown,
+  fallback = "Something went wrong."
+): string {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as { error?: unknown } | undefined
+    if (typeof data?.error === "string" && data.error.trim()) {
+      return data.error
+    }
+    if (error.message) {
+      return error.message
+    }
+  }
+  if (error instanceof Error && error.message.trim()) {
+    return error.message
+  }
+  return fallback
+}
+
+export const adminQueryKeys = {
+  auth: ["admin", "auth"] as const,
+  profile: ["admin", "profile"] as const,
+  projects: ["admin", "projects"] as const,
+}
+
+export interface AdminAuthStatus {
+  configured: boolean
+  authenticated: boolean
+  managedByEnv: boolean
+}
+
+export async function fetchAdminStatus(): Promise<AdminAuthStatus> {
+  const { data } = await apiClient.get<AdminAuthStatus>("/admin/auth")
+  return data
+}
+
+export async function loginAdmin(passcode: string): Promise<void> {
+  await apiClient.post("/admin/auth", { action: "login", passcode })
+}
+
+export async function setupAdmin(passcode: string): Promise<void> {
+  await apiClient.post("/admin/auth", { action: "setup", passcode })
+}
+
+export async function logoutAdmin(): Promise<void> {
+  await apiClient.post("/admin/auth", { action: "logout" })
+}
+
+export async function changeAdminPasscodeApi(
+  payload: ChangePasscodeValues
+): Promise<void> {
+  await apiClient.post("/admin/auth", {
+    action: "change-passcode",
+    ...payload,
+  })
+}
+
+export async function fetchAdminProfile(): Promise<PortfolioProfileData> {
+  const { data } = await apiClient.get<{ profile: PortfolioProfileData }>(
+    "/admin/profile"
+  )
+  return data.profile
+}
+
+export async function saveAdminProfile(
+  profile: ProfileFormValues
+): Promise<PortfolioProfileData> {
+  const { data } = await apiClient.put<{ profile: PortfolioProfileData }>(
+    "/admin/profile",
+    profile
+  )
+  return data.profile
+}
+
+export async function fetchAdminProjects(): Promise<GardenProject[]> {
+  const { data } = await apiClient.get<{ projects: GardenProject[] }>(
+    "/admin/projects"
+  )
+  return data.projects
+}
+
+export async function saveAdminProject(payload: {
+  project: ProjectFormValues
+  originalSlug?: string
+}): Promise<GardenProject[]> {
+  const { data } = await apiClient.post<{ projects: GardenProject[] }>(
+    "/admin/projects",
+    payload
+  )
+  return data.projects
+}
+
+export async function deleteAdminProject(
+  slug: string
+): Promise<GardenProject[]> {
+  const { data } = await apiClient.delete<{ projects: GardenProject[] }>(
+    `/admin/projects`,
+    { params: { slug } }
+  )
+  return data.projects
+}
+
+export async function toggleAdminProjectPin(payload: {
+  slug: string
+  highlight: boolean
+}): Promise<GardenProject[]> {
+  const { data } = await apiClient.post<{ projects: GardenProject[] }>(
+    "/admin/projects",
+    { togglePin: payload }
+  )
+  return data.projects
+}
+
+export async function reorderAdminProjects(
+  reorderSlugs: string[]
+): Promise<GardenProject[]> {
+  const { data } = await apiClient.post<{ projects: GardenProject[] }>(
+    "/admin/projects",
+    { reorderSlugs }
+  )
+  return data.projects
+}
+
+export async function reorderAdminPinnedProjects(
+  reorderPinnedSlugs: string[]
+): Promise<GardenProject[]> {
+  const { data } = await apiClient.post<{ projects: GardenProject[] }>(
+    "/admin/projects",
+    { reorderPinnedSlugs }
+  )
+  return data.projects
+}

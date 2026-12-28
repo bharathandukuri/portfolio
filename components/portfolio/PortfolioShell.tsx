@@ -1,0 +1,101 @@
+"use client"
+
+import * as React from "react"
+import { usePathname } from "next/navigation"
+import { MotionConfig } from "motion/react"
+
+import type { GardenArticle, GardenProject } from "@/data/garden"
+import { useGardenAccent } from "@/hooks/use-garden-accent"
+import type { PortfolioProfileData } from "@/lib/portfolio-repo"
+import { Toaster } from "@/components/ui/sonner"
+import { CommandSearchModal } from "./CommandSearchModal"
+import { GardenAmbientBackground } from "./GardenAmbientBackground"
+import { GardenCursor } from "./GardenCursor"
+import { GardenFooter } from "./GardenFooter"
+import { GardenSidebar } from "./GardenSidebar"
+import { MobileTopBar } from "./MobileTopBar"
+import { SmoothScroll } from "./SmoothScroll"
+
+interface PortfolioShellProps {
+  profile: PortfolioProfileData
+  projects: GardenProject[]
+  articles: GardenArticle[]
+  children: React.ReactNode
+}
+
+function PortfolioFrame({
+  profile,
+  projects,
+  articles,
+  children,
+}: PortfolioShellProps) {
+  const pathname = usePathname()
+  const [accent, setAccent] = useGardenAccent()
+  const [searchOpen, setSearchOpen] = React.useState(false)
+  const isAdmin = pathname.startsWith("/admin")
+
+  React.useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault()
+        setSearchOpen((prev) => !prev)
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
+  return (
+    <div className="relative min-h-screen text-tg-text">
+      <GardenAmbientBackground />
+      <GardenCursor />
+
+      {isAdmin ? (
+        <div className="relative z-10 min-h-screen">{children}</div>
+      ) : (
+        <div className="relative z-10 min-[1020px]:grid min-[1020px]:grid-cols-[260px_1fr]">
+          <GardenSidebar
+            profile={profile}
+            accent={accent}
+            onChangeAccent={setAccent}
+            onOpenSearch={() => setSearchOpen(true)}
+          />
+
+          <div className="flex min-h-screen min-w-0 flex-col">
+            <MobileTopBar
+              profile={profile}
+              accent={accent}
+              onChangeAccent={setAccent}
+              onOpenSearch={() => setSearchOpen(true)}
+            />
+
+            <main className="mx-auto w-full max-w-[1020px] flex-1 px-6 py-6 sm:px-10 sm:py-8">
+              {children}
+            </main>
+
+            <GardenFooter profile={profile} />
+          </div>
+        </div>
+      )}
+
+      <CommandSearchModal
+        isOpen={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        projects={projects}
+        articles={articles}
+      />
+      <Toaster />
+    </div>
+  )
+}
+
+export function PortfolioShell(props: PortfolioShellProps) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <SmoothScroll>
+        <PortfolioFrame {...props} />
+      </SmoothScroll>
+    </MotionConfig>
+  )
+}
