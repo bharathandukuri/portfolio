@@ -13,6 +13,7 @@ import {
   changeAdminPasscodeApi,
   fetchAdminProfile,
   fetchAdminProjects,
+  fetchAdminResume,
   fetchAdminSongs,
   fetchAdminStatus,
   getApiErrorMessage,
@@ -24,6 +25,7 @@ import { AdminAuthGate } from "./AdminAuthGate"
 import { AdminSidebar, type AdminTab } from "./AdminSidebar"
 import { ProfileEditorTab } from "./ProfileEditorTab"
 import { ProjectsEditorTab } from "./ProjectsEditorTab"
+import { ResumeEditorTab } from "./ResumeEditorTab"
 import { SongsEditorTab } from "./SongsEditorTab"
 
 interface AdminWorkspaceProps {
@@ -128,6 +130,7 @@ export function AdminWorkspace({
     queryClient.removeQueries({ queryKey: adminQueryKeys.profile })
     queryClient.removeQueries({ queryKey: adminQueryKeys.projects })
     queryClient.removeQueries({ queryKey: adminQueryKeys.songs })
+    queryClient.removeQueries({ queryKey: adminQueryKeys.resume })
   }, [queryClient])
 
   const profileQuery = useQuery({
@@ -145,6 +148,12 @@ export function AdminWorkspace({
   const songsQuery = useQuery({
     queryKey: adminQueryKeys.songs,
     queryFn: fetchAdminSongs,
+    enabled: authenticated,
+  })
+
+  const resumeQuery = useQuery({
+    queryKey: adminQueryKeys.resume,
+    queryFn: fetchAdminResume,
     enabled: authenticated,
   })
 
@@ -178,6 +187,10 @@ export function AdminWorkspace({
           queryKey: adminQueryKeys.songs,
           queryFn: fetchAdminSongs,
         }),
+        queryClient.fetchQuery({
+          queryKey: adminQueryKeys.resume,
+          queryFn: fetchAdminResume,
+        }),
       ])
       router.refresh()
     }
@@ -190,6 +203,7 @@ export function AdminWorkspace({
       queryClient.removeQueries({ queryKey: adminQueryKeys.profile })
       queryClient.removeQueries({ queryKey: adminQueryKeys.projects })
       queryClient.removeQueries({ queryKey: adminQueryKeys.songs })
+      queryClient.removeQueries({ queryKey: adminQueryKeys.resume })
       toast.success("Signed out.")
     },
   })
@@ -266,6 +280,19 @@ export function AdminWorkspace({
               }
               initialProfile={profile}
               onSaved={() => {
+                router.refresh()
+              }}
+            />
+          </div>
+
+          <div hidden={activeTab !== "resume"}>
+            <ResumeEditorTab
+              resume={
+                resumeQuery.isFetched
+                  ? (resumeQuery.data ?? null)
+                  : (profile.resume ?? null)
+              }
+              onResumeUpdated={() => {
                 router.refresh()
               }}
             />

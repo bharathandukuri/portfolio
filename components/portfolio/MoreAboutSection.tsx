@@ -43,13 +43,13 @@ export function MoreAboutSection({ content }: MoreAboutSectionProps) {
     <section
       id="more-about"
       ref={sectionRef}
-      className="mt-12 scroll-mt-8 border-t border-tg-border pt-10 pb-4"
+      className="mt-16 scroll-mt-8 border-t border-tg-border pt-12 pb-10 min-[800px]:mt-20 min-[800px]:pt-14 min-[800px]:pb-14"
     >
-      <header className="mb-5">
+      <header className="mb-8 min-[800px]:mb-10">
         <h2 className="m-0 font-heading text-[1.6rem] font-bold tracking-tight text-tg-strong min-[600px]:text-[1.9rem]">
           More About Me
         </h2>
-        <p className="mt-2 max-w-[65ch] text-[1.02rem] text-tg-muted">
+        <p className="mt-2.5 max-w-[70ch] text-[1.02rem] text-tg-muted">
           My journey, interests, and what keeps me curious.
         </p>
       </header>
@@ -57,8 +57,9 @@ export function MoreAboutSection({ content }: MoreAboutSectionProps) {
       <MarkdownPreview
         content={content}
         font="sans"
-        typesetClassName="typeset-docs max-w-[65ch]"
-        proseClassName="p-0"
+        className="h-auto overflow-visible"
+        typesetClassName="typeset-docs max-w-none [--typeset-flow:1.35em] [--typeset-leading:1.82] [&_h2]:mt-12 [&_h2]:mb-4 [&_h2]:pb-3 [&_h2:first-child]:mt-0 [&_h3]:mt-9 [&_h3]:mb-3 [&_ul]:space-y-2.5 [&_ol]:space-y-2.5"
+        proseClassName="p-0 sm:p-0"
         contentClassName="mx-0"
         showCodeLineNumbers
       />

@@ -6,6 +6,7 @@ import {
   Briefcase,
   Database,
   ExternalLink,
+  FileText,
   FolderGit2,
   GraduationCap,
   KeyRound,
@@ -27,6 +28,7 @@ export type AdminTab =
   | "about"
   | "experience"
   | "education-skills"
+  | "resume"
   | "projects"
   | "songs"
   | "security"
@@ -53,6 +55,7 @@ const ADMIN_ITEMS: Array<{
     label: "Education & Skills",
     icon: GraduationCap,
   },
+  { id: "resume", label: "CV / Resume", icon: FileText },
   { id: "projects", label: "Projects", icon: FolderGit2 },
   { id: "songs", label: "Song of the Day", icon: Music2 },
   { id: "security", label: "Security", icon: KeyRound },

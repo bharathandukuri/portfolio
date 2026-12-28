@@ -6,6 +6,7 @@ import {
   ArrowRight,
   BookOpen,
   Compass,
+  FileText,
   FolderGit2,
   Lock,
   Moon,
@@ -25,6 +26,7 @@ interface CommandSearchModalProps {
   onClose: () => void
   projects: GardenProject[]
   articles: GardenArticle[]
+  resumeUrl?: string | null
 }
 
 interface SearchEntry {
@@ -40,6 +42,7 @@ function SearchDialogContent({
   onClose,
   projects,
   articles,
+  resumeUrl,
 }: Omit<CommandSearchModalProps, "isOpen">) {
   const router = useRouter()
   const { resolvedTheme, setTheme } = useTheme()
@@ -96,6 +99,21 @@ function SearchDialogContent({
           router.push("/songs")
         },
       },
+      ...(resumeUrl
+        ? [
+            {
+              id: "page-resume",
+              group: "Pages" as const,
+              title: "CV / Resume",
+              meta: "PDF",
+              icon: <FileText className="h-4 w-4 text-tg-accent" />,
+              run: () => {
+                onClose()
+                window.open(resumeUrl, "_blank", "noopener,noreferrer")
+              },
+            },
+          ]
+        : []),
       {
         id: "page-admin",
         group: "Pages",
@@ -155,7 +173,7 @@ function SearchDialogContent({
         },
       },
     ],
-    [articles, isDark, onClose, projects, router, setTheme]
+    [articles, isDark, onClose, projects, resumeUrl, router, setTheme]
   )
 
   const filtered = React.useMemo(() => {
@@ -308,6 +326,7 @@ export function CommandSearchModal({
   onClose,
   projects,
   articles,
+  resumeUrl,
 }: CommandSearchModalProps) {
   return (
     <AnimatePresence>
@@ -316,6 +335,7 @@ export function CommandSearchModal({
           onClose={onClose}
           projects={projects}
           articles={articles}
+          resumeUrl={resumeUrl}
         />
       )}
     </AnimatePresence>

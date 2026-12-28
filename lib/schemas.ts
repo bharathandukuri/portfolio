@@ -148,7 +148,13 @@ export const songLookupSchema = z.object({
   url: z.string().trim().min(1, "Paste a YouTube Music link."),
 })
 
+export const resumeExternalUrlSchema = z.object({
+  url: requiredUrlSchema,
+  label: z.string().trim(),
+})
+
 export type DailySongFormValues = z.infer<typeof dailySongSchema>
+export type ResumeExternalUrlValues = z.infer<typeof resumeExternalUrlSchema>
 
 export type ProfileFormValues = z.infer<typeof profileSchema>
 export type ProjectFormValues = z.infer<typeof projectSchema>

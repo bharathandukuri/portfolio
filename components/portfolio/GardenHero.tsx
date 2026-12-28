@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Mail } from "lucide-react"
+import { FileText, Mail } from "lucide-react"
 import { useReducedMotion } from "motion/react"
 
 import type { PortfolioProfileData } from "@/lib/portfolio-repo"
@@ -106,19 +106,19 @@ export function GardenHero({ profile }: GardenHeroProps) {
                 {profile.experienceTimeline.map((exp, index) => (
                   <li
                     key={`${exp.dates}-${exp.company}-${index}`}
-                    className="flex items-start gap-3"
+                    className="flex items-start gap-3.5"
                   >
                     {exp.logoUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={exp.logoUrl}
                         alt={`${exp.company} logo`}
-                        className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                        className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-tg-border bg-tg-card object-cover shadow-xs min-[800px]:h-14 min-[800px]:w-14"
                       />
                     ) : (
                       <div
                         aria-hidden="true"
-                        className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-tg-border bg-tg-card font-heading text-xs font-bold text-tg-accent"
+                        className="mt-0.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-tg-border bg-tg-card font-heading text-sm font-bold text-tg-accent shadow-xs min-[800px]:h-14 min-[800px]:w-14"
                       >
                         {(exp.company.trim().slice(0, 2) || "CO").toUpperCase()}
                       </div>
@@ -163,14 +163,14 @@ export function GardenHero({ profile }: GardenHeroProps) {
                   {profile.educationTimeline.map((edu, index) => (
                     <li
                       key={`${edu.dates}-${edu.institution}-${index}`}
-                      className="flex items-start gap-3"
+                      className="flex items-start gap-3.5"
                     >
                       {edu.logoUrl && (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
                           src={edu.logoUrl}
                           alt={`${edu.institution} logo`}
-                          className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                          className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-tg-border bg-tg-card object-cover shadow-xs min-[800px]:h-14 min-[800px]:w-14"
                         />
                       )}
 
@@ -233,6 +233,28 @@ export function GardenHero({ profile }: GardenHeroProps) {
                   <LinkedInGlyph className="h-4 w-4" />
                 </a>
               </MagneticButton>
+
+              {profile.resume && (
+                <MagneticButton strength={4}>
+                  <a
+                    href={
+                      profile.resume.sourceType === "url" &&
+                      profile.resume.externalUrl
+                        ? profile.resume.externalUrl
+                        : "/api/resume"
+                    }
+                    target="_blank"
+                    rel="noreferrer"
+                    data-cursor="card"
+                    data-cursor-label="Resume"
+                    aria-label="View CV / Resume"
+                    title="CV / Resume"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-tg-border bg-tg-bg/80 text-tg-accent transition-colors hover:border-tg-accent hover:bg-tg-accent hover:text-tg-accent-text"
+                  >
+                    <FileText className="h-4 w-4" />
+                  </a>
+                </MagneticButton>
+              )}
             </div>
           </aside>
         </div>
@@ -258,13 +280,13 @@ export function GardenHero({ profile }: GardenHeroProps) {
                   {edu.dates}
                 </span>
 
-                <div className="flex min-w-0 flex-1 items-start gap-3">
+                <div className="flex min-w-0 flex-1 items-start gap-3.5">
                   {edu.logoUrl && (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
                       src={edu.logoUrl}
                       alt={`${edu.institution} logo`}
-                      className="mt-0.5 h-9 w-9 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                      className="mt-0.5 h-12 w-12 shrink-0 rounded-xl border border-tg-border bg-tg-card object-cover shadow-xs min-[800px]:h-14 min-[800px]:w-14"
                     />
                   )}
 
@@ -283,14 +305,14 @@ export function GardenHero({ profile }: GardenHeroProps) {
         </div>
       )}
 
-      {/* Technical Skills Strip */}
+      {/* Technologies and Tools Strip */}
       {nonEmptySkillGroups.length > 0 && (
         <div
           id="skills"
           className="tg-hero-item mt-8 scroll-mt-8 border-t border-tg-border/75 pt-6"
         >
           <h2 className="mb-4 font-heading text-[1.3rem] font-bold text-tg-strong">
-            Technical Skills
+            Technologies and Tools
           </h2>
 
           <TooltipProvider delay={80}>

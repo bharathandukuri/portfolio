@@ -10,6 +10,7 @@ import type {
 import type { HeroIllustrationKind } from "@/components/portfolio/HeroIllustration"
 import { normalizeSkillItem, type SkillItem } from "./devicons"
 import { getDb } from "./db"
+import type { ResumeMeta } from "./resume-repo"
 import { slugifyInput } from "./slugify"
 
 export { slugifyInput }
@@ -32,6 +33,7 @@ export interface PortfolioProfileData {
   educationTimeline: EducationEntry[]
   experienceTimeline: ExperienceEntry[]
   skillGroups: SkillGroup[]
+  resume?: ResumeMeta | null
 }
 
 export interface PortfolioSnapshot {
@@ -148,29 +150,58 @@ export function revalidatePortfolioRoutes(
 export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
   const sql = await getDb()
 
-  const [profileRows, eduRows, expRows, skillRows] = await Promise.all([
-    sql`
-      SELECT site_name, author_short, full_name, sidebar_blurb,
-             greeting, tagline, bio_summary, more_about,
-             hero_illustration, hero_illustration_url,
-             email, github_url, github_handle, linkedin_url
-      FROM profile_settings WHERE id = 1
-    `,
-    sql`
-      SELECT dates, institution, degree, logo_url
-      FROM education ORDER BY sort_order ASC, id ASC
-    `,
-    sql`
-      SELECT dates, role, company, location, logo_url, summary
-      FROM experience ORDER BY sort_order ASC, id ASC
-    `,
-    sql`
-      SELECT label, items_json
-      FROM skill_groups ORDER BY sort_order ASC, id ASC
-    `,
-  ])
+  const [profileRows, eduRows, expRows, skillRows, resumeRows] =
+    await Promise.all([
+      sql`
+        SELECT site_name, author_short, full_name, sidebar_blurb,
+               greeting, tagline, bio_summary, more_about,
+               hero_illustration, hero_illustration_url,
+               email, github_url, github_handle, linkedin_url
+        FROM profile_settings WHERE id = 1
+      `,
+      sql`
+        SELECT dates, institution, degree, logo_url
+        FROM education ORDER BY sort_order ASC, id ASC
+      `,
+      sql`
+        SELECT dates, role, company, location, logo_url, summary
+        FROM experience ORDER BY sort_order ASC, id ASC
+      `,
+      sql`
+        SELECT label, items_json
+        FROM skill_groups ORDER BY sort_order ASC, id ASC
+      `,
+      sql`
+        SELECT source_type, filename, mime_type, size_bytes, external_url, updated_at
+        FROM resume_file WHERE id = 1
+      `,
+    ])
 
   const row = profileRows[0] as unknown as ProfileRow
+  const resumeRow = resumeRows[0] as
+    | {
+        source_type: string
+        filename: string
+        mime_type: string
+        size_bytes: number
+        external_url: string
+        updated_at: string | Date
+      }
+    | undefined
+
+  const resume: ResumeMeta | null = resumeRow
+    ? {
+        sourceType: resumeRow.source_type === "url" ? "url" : "upload",
+        filename: resumeRow.filename,
+        mimeType: resumeRow.mime_type || "application/pdf",
+        sizeBytes: Number(resumeRow.size_bytes ?? 0),
+        externalUrl: resumeRow.external_url || "",
+        updatedAt:
+          resumeRow.updated_at instanceof Date
+            ? resumeRow.updated_at.toISOString()
+            : String(resumeRow.updated_at),
+      }
+    : null
 
   return {
     siteName: row.site_name,
@@ -208,6 +239,7 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
       label: g.label,
       items: safeParseSkillItems(g.items_json),
     })),
+    resume,
   }
 }
 

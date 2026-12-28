@@ -166,6 +166,14 @@ export const GARDEN_PROFILE = {
       ],
     },
     {
+      label: "AI / ML",
+      items: [
+        { name: "NumPy", icon: "numpy/numpy-original.svg" },
+        { name: "Pandas", icon: "pandas/pandas-original.svg" },
+        { name: "PyTorch", icon: "pytorch/pytorch-original.svg" },
+      ],
+    },
+    {
       label: "Cloud & Tools",
       items: [
         {

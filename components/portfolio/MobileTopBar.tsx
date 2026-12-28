@@ -141,7 +141,7 @@ export function MobileTopBar({
                 key={item.id}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`rounded-md px-3 py-1.5 text-sm ${
+                className={`rounded-md px-3 py-1.5 text-sm whitespace-nowrap ${
                   activeSection === item.id
                     ? "bg-tg-card font-semibold text-tg-accent"
                     : "text-tg-muted"
@@ -150,6 +150,22 @@ export function MobileTopBar({
                 {item.label}
               </Link>
             ))}
+            {profile.resume && (
+              <a
+                href={
+                  profile.resume.sourceType === "url" &&
+                  profile.resume.externalUrl
+                    ? profile.resume.externalUrl
+                    : "/api/resume"
+                }
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-md px-3 py-1.5 text-sm whitespace-nowrap text-tg-muted"
+              >
+                Resume
+              </a>
+            )}
           </nav>
         )}
 

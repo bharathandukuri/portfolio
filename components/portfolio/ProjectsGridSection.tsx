@@ -59,7 +59,11 @@ export function ProjectsGridSection({ projects }: ProjectsGridSectionProps) {
   )
 
   return (
-    <section id="projects" ref={sectionRef} className="scroll-mt-8 pb-4">
+    <section
+      id="projects"
+      ref={sectionRef}
+      className="scroll-mt-8 pb-6 min-[800px]:pb-8"
+    >
       <header className="mb-5">
         <div className="flex items-center gap-4">
           <h2 className="m-0 flex items-center gap-3 font-heading text-[1.6rem] font-bold tracking-tight text-tg-strong min-[600px]:text-[1.9rem]">

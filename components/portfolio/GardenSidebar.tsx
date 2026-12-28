@@ -3,7 +3,7 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Mail, Moon, Search, Sun } from "lucide-react"
+import { FileText, Mail, Moon, Search, Sun } from "lucide-react"
 import { motion } from "motion/react"
 import { useTheme } from "next-themes"
 
@@ -266,6 +266,26 @@ export function GardenSidebar({
             >
               <LinkedInGlyph />
             </a>
+
+            {profile.resume && (
+              <a
+                href={
+                  profile.resume.sourceType === "url" &&
+                  profile.resume.externalUrl
+                    ? profile.resume.externalUrl
+                    : "/api/resume"
+                }
+                target="_blank"
+                rel="noreferrer"
+                data-cursor="card"
+                data-cursor-label="Resume"
+                aria-label="View CV / Resume"
+                title="CV / Resume"
+                className="rounded-lg p-1.5 text-tg-muted transition-colors hover:bg-tg-card hover:text-tg-strong"
+              >
+                <FileText className="h-[18px] w-[18px]" />
+              </a>
+            )}
 
             <button
               type="button"

@@ -212,6 +212,19 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
     )
   `
 
+  await sql`
+    CREATE TABLE IF NOT EXISTS resume_file (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      source_type TEXT NOT NULL DEFAULT 'upload',
+      filename TEXT NOT NULL,
+      mime_type TEXT NOT NULL DEFAULT 'application/pdf',
+      size_bytes INTEGER NOT NULL DEFAULT 0,
+      content_base64 TEXT NOT NULL DEFAULT '',
+      external_url TEXT NOT NULL DEFAULT '',
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `
+
   const generatedSecret = crypto.randomBytes(32).toString("hex")
   await sql`
     INSERT INTO admin_config (id, password_hash, session_secret)

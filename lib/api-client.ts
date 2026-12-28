@@ -4,11 +4,13 @@ import axios from "axios"
 import type { GardenProject } from "@/data/garden"
 import type { PortfolioProfileData } from "@/lib/portfolio-repo"
 import type { DailySong } from "@/lib/songs-repo"
+import type { ResumeMeta } from "@/lib/resume-repo"
 import type {
   ChangePasscodeValues,
   DailySongFormValues,
   ProfileFormValues,
   ProjectFormValues,
+  ResumeExternalUrlValues,
 } from "@/lib/schemas"
 import type { YtMusicMetadata } from "@/lib/yt-music"
 
@@ -66,6 +68,7 @@ export const adminQueryKeys = {
   profile: ["admin", "profile"] as const,
   projects: ["admin", "projects"] as const,
   songs: ["admin", "songs"] as const,
+  resume: ["admin", "resume"] as const,
 }
 
 export interface AdminAuthStatus {
@@ -205,4 +208,40 @@ export async function deleteAdminSong(id: number): Promise<DailySong[]> {
     { params: { id } }
   )
   return data.songs
+}
+
+export async function fetchAdminResume(): Promise<ResumeMeta | null> {
+  const { data } = await apiClient.get<{ resume: ResumeMeta | null }>(
+    "/admin/resume"
+  )
+  return data.resume
+}
+
+export async function uploadAdminResume(file: File): Promise<ResumeMeta> {
+  const formData = new FormData()
+  formData.append("file", file)
+  const { data } = await apiClient.post<{ resume: ResumeMeta }>(
+    "/admin/resume",
+    formData,
+    {
+      headers: {
+        "Content-Type": undefined,
+      },
+    }
+  )
+  return data.resume
+}
+
+export async function saveAdminResumeLink(
+  payload: ResumeExternalUrlValues
+): Promise<ResumeMeta> {
+  const { data } = await apiClient.post<{ resume: ResumeMeta }>(
+    "/admin/resume",
+    payload
+  )
+  return data.resume
+}
+
+export async function deleteAdminResume(): Promise<void> {
+  await apiClient.delete("/admin/resume")
 }

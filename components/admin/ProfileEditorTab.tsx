@@ -214,7 +214,7 @@ export function ProfileEditorTab({
         "Add 1:1 company logos, roles, and bulleted highlights with basic markdown.",
     },
     "education-skills": {
-      title: "Education & Technical Skills",
+      title: "Education & Technologies and Tools",
       subtitle:
         "Manage academic entries and colorful Devicon or custom 1:1 skill icons.",
     },
@@ -639,10 +639,10 @@ export function ProfileEditorTab({
                               <img
                                 src={exp.logoUrl}
                                 alt={exp.company || "Company logo"}
-                                className="h-10 w-10 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                                className="h-12 w-12 shrink-0 rounded-xl border border-tg-border bg-tg-card object-cover"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed border-tg-border bg-tg-card font-mono text-[10px] text-tg-muted">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-tg-border bg-tg-card font-mono text-[11px] text-tg-muted">
                                 1:1
                               </div>
                             )}
@@ -872,10 +872,10 @@ export function ProfileEditorTab({
                               <img
                                 src={edu.logoUrl}
                                 alt={edu.institution || "College logo"}
-                                className="h-10 w-10 shrink-0 rounded-lg border border-tg-border bg-tg-card object-contain p-1"
+                                className="h-12 w-12 shrink-0 rounded-xl border border-tg-border bg-tg-card object-cover"
                               />
                             ) : (
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-dashed border-tg-border bg-tg-card font-mono text-[10px] text-tg-muted">
+                              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-dashed border-tg-border bg-tg-card font-mono text-[11px] text-tg-muted">
                                 1:1
                               </div>
                             )}
@@ -1010,7 +1010,7 @@ export function ProfileEditorTab({
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <h2 className="font-heading text-base font-bold text-tg-strong">
-                        Technical Skills (Devicon &amp; 1:1 Icons)
+                        Technologies and Tools (Devicon &amp; 1:1 Icons)
                       </h2>
                       <p className="text-xs text-tg-muted">
                         Only colorful icons are shown on your About page. Click
@@ -1168,9 +1168,19 @@ export function ProfileEditorTab({
           </section>
 
           <DeviconPickerDialog
+            key={`${pickerState.open ? "open" : "closed"}-${pickerState.groupIndex}-${pickerState.itemIndex ?? "new"}`}
             open={pickerState.open}
             onOpenChange={(open) =>
-              setPickerState((prev) => ({ ...prev, open }))
+              setPickerState((prev) =>
+                open
+                  ? { ...prev, open }
+                  : {
+                      open: false,
+                      groupIndex: prev.groupIndex,
+                      itemIndex: null,
+                      initialSkill: null,
+                    }
+              )
             }
             initialSkill={pickerState.initialSkill}
             onSelect={handleSkillSelected}

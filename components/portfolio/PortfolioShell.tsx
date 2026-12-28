@@ -89,6 +89,13 @@ function PortfolioFrame({
         onClose={() => setSearchOpen(false)}
         projects={projects}
         articles={articles}
+        resumeUrl={
+          profile.resume
+            ? profile.resume.sourceType === "url" && profile.resume.externalUrl
+              ? profile.resume.externalUrl
+              : "/api/resume"
+            : null
+        }
       />
       <Toaster />
     </div>

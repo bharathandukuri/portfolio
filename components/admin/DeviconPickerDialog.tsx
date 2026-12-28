@@ -48,6 +48,24 @@ export function DeviconPickerDialog({
   const [editorFile, setEditorFile] = React.useState<File | null>(null)
   const [editorSrc, setEditorSrc] = React.useState<string | null>(null)
 
+  const resetPickerState = (skill?: SkillItem | null) => {
+    const nextIcon = skill?.icon ?? ""
+    const isCustom =
+      nextIcon.startsWith("http://") ||
+      nextIcon.startsWith("https://") ||
+      nextIcon.startsWith("data:image/")
+    setTab(isCustom ? "custom" : "devicon")
+    setQuery("")
+    setShowAll(false)
+    form.reset({
+      name: skill?.name ?? "",
+      icon: nextIcon,
+    })
+    setEditorOpen(false)
+    setEditorFile(null)
+    setEditorSrc(null)
+  }
+
   const form = useAppForm({
     defaultValues: {
       name: initialSkill?.name ?? "",
@@ -56,28 +74,13 @@ export function DeviconPickerDialog({
     validators: { onSubmit: skillItemSchema },
     onSubmit: ({ value }) => {
       onSelect({ name: value.name.trim(), icon: value.icon.trim() })
+      resetPickerState(null)
       onOpenChange(false)
     },
   })
 
   const handleOpenChange = (next: boolean) => {
-    if (next) {
-      const initIcon = initialSkill?.icon ?? ""
-      const isCustom =
-        initIcon.startsWith("http://") ||
-        initIcon.startsWith("https://") ||
-        initIcon.startsWith("data:image/")
-      setTab(isCustom ? "custom" : "devicon")
-      setQuery("")
-      setShowAll(false)
-      form.reset({
-        name: initialSkill?.name ?? "",
-        icon: initIcon,
-      })
-      setEditorOpen(false)
-      setEditorFile(null)
-      setEditorSrc(null)
-    }
+    resetPickerState(next ? initialSkill : null)
     onOpenChange(next)
   }
 
@@ -324,7 +327,10 @@ export function DeviconPickerDialog({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => onOpenChange(false)}
+                  onClick={() => {
+                    resetPickerState(null)
+                    onOpenChange(false)
+                  }}
                 >
                   Cancel
                 </Button>
