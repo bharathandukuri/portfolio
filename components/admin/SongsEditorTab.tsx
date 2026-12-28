@@ -118,7 +118,9 @@ export function SongsEditorTab({
   const [defaults, setDefaults] = React.useState(() =>
     todaySong ? { ...todaySong } : blankValues()
   )
-  const [confirmDeleteId, setConfirmDeleteId] = React.useState<number | null>(null)
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<number | null>(
+    null
+  )
 
   const form = useAppForm({
     defaultValues: defaults,
@@ -232,9 +234,7 @@ export function SongsEditorTab({
               )}
             </form.AppField>
             <form.AppField name="artist">
-              {(field) => (
-                <field.TextField label="Artist" placeholder="M83" />
-              )}
+              {(field) => <field.TextField label="Artist" placeholder="M83" />}
             </form.AppField>
           </div>
 
@@ -289,8 +289,10 @@ export function SongsEditorTab({
                 loadingLabel="Saving..."
                 disabled={saveMutation.isPending}
               >
-                <Save className="h-3.5 w-3.5" />
-                <span>Save Song</span>
+                <span className="flex items-center justify-center gap-2">
+                  <Save className="h-3.5 w-3.5" />
+                  <span>Save Song</span>
+                </span>
               </form.SubmitButton>
             </form.AppForm>
           </div>
