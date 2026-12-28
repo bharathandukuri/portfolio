@@ -23,7 +23,7 @@ import {
   lookupYtMusicSong,
   saveAdminSong,
 } from "@/lib/api-client"
-import { dailySongSchema } from "@/lib/schemas"
+import { dailySongSchema, type DailySongFormValues } from "@/lib/schemas"
 import type { DailySong } from "@/lib/songs-repo"
 
 interface SongsEditorTabProps {
@@ -52,10 +52,16 @@ export function SongsEditorTab({
     },
     onSuccess: (meta) => {
       form.setFieldValue("url", meta.url)
-      form.setFieldValue("title", meta.title)
+      if (meta.title) form.setFieldValue("title", meta.title)
       form.setFieldValue("artist", meta.artist)
       form.setFieldValue("thumbnailUrl", meta.thumbnailUrl)
-      toast.success(`Found "${meta.title}"`, { id: toastIdRef.current })
+      if (meta.title) {
+        toast.success(`Found "${meta.title}"`, { id: toastIdRef.current })
+      } else {
+        toast.error("Couldn’t fetch the title. Please type it in.", {
+          id: toastIdRef.current,
+        })
+      }
     },
     onError: (err) => {
       toast.error(
@@ -99,18 +105,28 @@ export function SongsEditorTab({
     },
   })
 
+  const blankValues = (): DailySongFormValues => ({
+    id: undefined,
+    songDate: todayKey,
+    title: "",
+    artist: "",
+    url: "",
+    thumbnailUrl: "",
+    note: "",
+  })
+  // Loaded record lives in state so re-renders don't revert the form
+  const [defaults, setDefaults] = React.useState(() =>
+    todaySong ? { ...todaySong } : blankValues()
+  )
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<number | null>(null)
+
   const form = useAppForm({
-    defaultValues: {
-      songDate: todaySong?.songDate ?? todayKey,
-      title: todaySong?.title ?? "",
-      artist: todaySong?.artist ?? "",
-      url: todaySong?.url ?? "",
-      thumbnailUrl: todaySong?.thumbnailUrl ?? "",
-      note: todaySong?.note ?? "",
-    },
+    defaultValues: defaults,
     validators: { onSubmit: dailySongSchema },
     onSubmit: async ({ value }) => {
-      await saveMutation.mutateAsync(value).catch(() => {})
+      const updated = await saveMutation.mutateAsync(value).catch(() => null)
+      const saved = updated?.find((s) => s.songDate === value.songDate)
+      if (saved) loadValues(saved)
     },
     onSubmitInvalid: ({ formApi }) => {
       const firstErr = Object.values(formApi.state.fieldMeta)
@@ -126,16 +142,12 @@ export function SongsEditorTab({
     },
   })
 
-  const handleLoadIntoForm = (song: DailySong) => {
-    form.reset({
-      songDate: song.songDate,
-      title: song.title,
-      artist: song.artist,
-      url: song.url,
-      thumbnailUrl: song.thumbnailUrl,
-      note: song.note,
-    })
+  const loadValues = (values: DailySongFormValues) => {
+    setDefaults(values)
+    form.reset(values)
   }
+
+  const handleLoadIntoForm = (song: DailySong) => loadValues({ ...song })
 
   return (
     <div className="space-y-6">
@@ -295,16 +307,7 @@ export function SongsEditorTab({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() =>
-              form.reset({
-                songDate: todayKey,
-                title: "",
-                artist: "",
-                url: "",
-                thumbnailUrl: "",
-                note: "",
-              })
-            }
+            onClick={() => loadValues(blankValues())}
           >
             New Entry
           </Button>
@@ -361,12 +364,29 @@ export function SongsEditorTab({
                     variant="ghost"
                     size="icon-sm"
                     disabled={deleteMutation.isPending}
-                    onClick={() => deleteMutation.mutate(song.id)}
+                    onClick={() => {
+                      if (confirmDeleteId !== song.id) {
+                        setConfirmDeleteId(song.id)
+                        return
+                      }
+                      setConfirmDeleteId(null)
+                      // Drop the id so a later save doesn't target a deleted row
+                      if (form.state.values.id === song.id) {
+                        loadValues(blankValues())
+                      }
+                      deleteMutation.mutate(song.id)
+                    }}
                     title="Delete song"
                     aria-label={`Delete ${song.title}`}
                     className="text-muted-foreground hover:text-destructive"
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    {confirmDeleteId === song.id ? (
+                      <span className="text-[10px] font-semibold text-destructive">
+                        Sure?
+                      </span>
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
                   </Button>
                 </div>
               </div>

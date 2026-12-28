@@ -93,7 +93,7 @@ export async function lookupYtMusicMetadata(
       const rawAuthor = cleanArtistName(data.author_name ?? "")
 
       // Many YouTube titles are "Artist - Track Title"
-      let title = rawTitle || "Untitled Track"
+      let title = rawTitle
       let artist = rawAuthor
 
       if (!artist && rawTitle.includes(" - ")) {
@@ -114,7 +114,7 @@ export async function lookupYtMusicMetadata(
   }
 
   return {
-    title: "Song of the Day",
+    title: "",
     artist: "",
     url: parsed.canonicalUrl,
     thumbnailUrl: parsed.thumbnailUrl,

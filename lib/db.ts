@@ -38,6 +38,14 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
   `
 
   await sql`
+    CREATE TABLE IF NOT EXISTS login_attempts (
+      ip TEXT PRIMARY KEY,
+      attempts INTEGER NOT NULL,
+      window_start TIMESTAMPTZ NOT NULL
+    )
+  `
+
+  await sql`
     CREATE TABLE IF NOT EXISTS profile_settings (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       site_name TEXT NOT NULL,
@@ -153,7 +161,7 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
       slug TEXT PRIMARY KEY,
       name TEXT NOT NULL,
       year TEXT NOT NULL,
-      category TEXT NOT NULL,
+      category TEXT NOT NULL DEFAULT '',
       tech_json TEXT NOT NULL,
       tagline TEXT NOT NULL,
       highlight BOOLEAN NOT NULL DEFAULT TRUE,
@@ -166,6 +174,10 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
     )
   `
 
+  // Unused column kept for existing data; inserts no longer provide it
+  await sql`
+    ALTER TABLE projects ALTER COLUMN category SET DEFAULT ''
+  `
   await sql`
     ALTER TABLE projects
     ADD COLUMN IF NOT EXISTS content TEXT NOT NULL DEFAULT ''
@@ -317,8 +329,6 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
     return
   }
 
-  const articleBySlug = new Map(LATEST_POSTS.map((a) => [a.slug, a.markdown]))
-
   await sql.transaction((txn) => [
     txn`
       INSERT INTO profile_settings (
@@ -395,18 +405,16 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
     ...OPEN_PROJECTS.map(
       (project, index) => txn`
         INSERT INTO projects (
-          slug, name, year, category, tech_json, tagline,
-          highlight, article_slug, content, demo_url, repo_url, sort_order, pinned_order
+          slug, name, year, tech_json, tagline,
+          highlight, content, demo_url, repo_url, sort_order, pinned_order
         ) VALUES (
           ${project.slug},
           ${project.name},
           ${project.year},
-          ${project.category ?? "Backend"},
           ${JSON.stringify(project.tech)},
           ${project.tagline},
           ${Boolean(project.highlight)},
-          ${project.articleSlug ?? null},
-          ${project.content || (project.articleSlug ? articleBySlug.get(project.articleSlug) ?? "" : "")},
+          ${project.content ?? ""},
           ${project.demoUrl ?? null},
           ${project.repoUrl},
           ${index},

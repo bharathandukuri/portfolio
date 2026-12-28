@@ -17,6 +17,7 @@ import {
   fetchAdminStatus,
   getApiErrorMessage,
   logoutAdmin,
+  useSessionExpired,
 } from "@/lib/api-client"
 import { changePasscodeSchema } from "@/lib/schemas"
 import { AdminAuthGate } from "./AdminAuthGate"
@@ -114,6 +115,12 @@ export function AdminWorkspace({
   const [authenticated, setAuthenticated] = React.useState(false)
   const [managedByEnv, setManagedByEnv] = React.useState(initialManagedByEnv)
   const [activeTab, setActiveTab] = React.useState<AdminTab>("about")
+
+  // Shown over the workspace so unsaved edits survive signing in again
+  const [expired, setExpired] = React.useState(false)
+  useSessionExpired(() => {
+    if (authenticated) setExpired(true)
+  })
 
   // Always clear any lingering session cookie on fresh mount of /admin
   React.useEffect(() => {
@@ -218,6 +225,15 @@ export function AdminWorkspace({
       data-native-cursor
       className="min-[1020px]:grid min-[1020px]:grid-cols-[260px_1fr]"
     >
+      {expired && (
+        <div className="fixed inset-0 z-[100] overflow-y-auto bg-tg-bg/95 px-6">
+          <AdminAuthGate
+            configured
+            managedByEnv={managedByEnv}
+            onAuthenticated={() => setExpired(false)}
+          />
+        </div>
+      )}
       <AdminSidebar
         siteName={profile.siteName}
         activeTab={activeTab}
@@ -234,20 +250,28 @@ export function AdminWorkspace({
         }`}
       >
         <div className="space-y-6">
-          {(activeTab === "about" ||
-            activeTab === "experience" ||
-            activeTab === "education-skills") && (
+          {/* Editors stay mounted (hidden) so unsaved edits are kept */}
+          <div
+            hidden={
+              activeTab !== "about" &&
+              activeTab !== "experience" &&
+              activeTab !== "education-skills"
+            }
+          >
             <ProfileEditorTab
-              key={activeTab}
-              section={activeTab}
+              section={
+                activeTab === "experience" || activeTab === "education-skills"
+                  ? activeTab
+                  : "about"
+              }
               initialProfile={profile}
               onSaved={() => {
                 router.refresh()
               }}
             />
-          )}
+          </div>
 
-          {activeTab === "projects" && (
+          <div hidden={activeTab !== "projects"}>
             <ProjectsEditorTab
               projects={projects}
               githubUrlFallback={profile.githubUrl}
@@ -255,17 +279,19 @@ export function AdminWorkspace({
                 router.refresh()
               }}
             />
-          )}
+          </div>
 
-          {activeTab === "songs" && (
-            <SongsEditorTab
-              songs={songs}
-              todayKey={todayKey}
-              onSongsUpdated={() => {
-                router.refresh()
-              }}
-            />
-          )}
+          <div hidden={activeTab !== "songs"}>
+            {songsQuery.data && (
+              <SongsEditorTab
+                songs={songs}
+                todayKey={todayKey}
+                onSongsUpdated={() => {
+                  router.refresh()
+                }}
+              />
+            )}
+          </div>
 
           {activeTab === "security" && (
             <div className="space-y-6">

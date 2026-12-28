@@ -14,10 +14,13 @@ import {
   getApiErrorMessage,
   saveAdminSong,
 } from "@/lib/api-client"
+import { useSessionExpired } from "@/lib/api-client"
+import type { DailySong } from "@/lib/songs-repo"
 import { dailySongSchema } from "@/lib/schemas"
 import type { YtMusicMetadata } from "@/lib/yt-music"
 
 interface ShareSongReceiverProps {
+  songs: DailySong[] | null
   initialConfigured: boolean
   initialAuthenticated: boolean
   initialManagedByEnv: boolean
@@ -28,6 +31,7 @@ interface ShareSongReceiverProps {
 }
 
 export function ShareSongReceiver({
+  songs,
   initialConfigured,
   initialAuthenticated,
   initialManagedByEnv,
@@ -38,6 +42,7 @@ export function ShareSongReceiver({
 }: ShareSongReceiverProps) {
   const router = useRouter()
   const [authenticated, setAuthenticated] = React.useState(initialAuthenticated)
+  useSessionExpired(() => setAuthenticated(false))
   const [saved, setSaved] = React.useState(false)
 
   const saveMutation = useMutation({
@@ -52,6 +57,9 @@ export function ShareSongReceiver({
     },
   })
 
+  // Set once the user has seen which song will be replaced
+  const [replaceDate, setReplaceDate] = React.useState<string | null>(null)
+
   const form = useAppForm({
     defaultValues: {
       songDate: todayKey,
@@ -63,6 +71,17 @@ export function ShareSongReceiver({
     },
     validators: { onSubmit: dailySongSchema },
     onSubmit: async ({ value }) => {
+      if (!songs) return
+      const existing = songs.find((s) => s.songDate === value.songDate)
+      if (existing && replaceDate !== value.songDate) {
+        setReplaceDate(value.songDate)
+        toast.warning(
+          `"${existing.title}" is already posted for ${value.songDate}. Tap again to replace it.`
+        )
+        // Keep the old note unless a new one was typed
+        if (!value.note) form.setFieldValue("note", existing.note)
+        return
+      }
       await saveMutation.mutateAsync(value).catch(() => {})
     },
   })
@@ -127,7 +146,7 @@ export function ShareSongReceiver({
               Shared from YT Music
             </div>
             <div className="truncate font-heading text-base font-bold text-tg-strong">
-              {sharedMeta.title}
+              {sharedMeta.title || "Title not found"}
             </div>
             {sharedMeta.artist && (
               <div className="truncate font-mono text-xs text-tg-muted">
@@ -142,7 +161,11 @@ export function ShareSongReceiver({
         <AdminAuthGate
           configured={initialConfigured}
           managedByEnv={initialManagedByEnv}
-          onAuthenticated={() => setAuthenticated(true)}
+          onAuthenticated={() => {
+            setAuthenticated(true)
+            // Reload server data; anything typed in the form is kept
+            router.refresh()
+          }}
         />
       ) : (
         <form
@@ -193,11 +216,13 @@ export function ShareSongReceiver({
               <form.SubmitButton
                 size="lg"
                 loadingLabel="Posting..."
-                disabled={saveMutation.isPending}
+                disabled={saveMutation.isPending || !songs}
                 className="w-full"
               >
                 <Save className="h-4 w-4" />
-                <span>Post as Song of the Day</span>
+                <span>
+                  {replaceDate ? "Replace existing song" : "Post as Song of the Day"}
+                </span>
               </form.SubmitButton>
             </form.AppForm>
           </FieldGroup>

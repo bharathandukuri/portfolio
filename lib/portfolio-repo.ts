@@ -5,7 +5,6 @@ import type {
   ExperienceEntry,
   GardenArticle,
   GardenProject,
-  ProjectCategory,
   SkillGroup,
 } from "@/data/garden"
 import type { HeroIllustrationKind } from "@/components/portfolio/HeroIllustration"
@@ -83,11 +82,9 @@ interface ProjectRow {
   slug: string
   name: string
   year: string
-  category: string
   tech_json: string
   tagline: string
   highlight: boolean
-  article_slug: string | null
   content: string | null
   demo_url: string | null
   repo_url: string
@@ -214,18 +211,11 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
   }
 }
 
-const VALID_CATEGORIES = new Set<ProjectCategory>([
-  "Backend",
-  "Frontend",
-  "Systems",
-  "Databases",
-])
-
 export async function getProjects(): Promise<GardenProject[]> {
   const sql = await getDb()
   const rows = (await sql`
-    SELECT slug, name, year, category, tech_json, tagline,
-           highlight, article_slug, content, demo_url, repo_url, pinned_order
+    SELECT slug, name, year, tech_json, tagline,
+           highlight, content, demo_url, repo_url, pinned_order
     FROM projects ORDER BY sort_order ASC, year DESC, name ASC
   `) as unknown as ProjectRow[]
 
@@ -233,14 +223,10 @@ export async function getProjects(): Promise<GardenProject[]> {
     slug: row.slug,
     name: row.name,
     year: row.year,
-    category: VALID_CATEGORIES.has(row.category as ProjectCategory)
-      ? (row.category as ProjectCategory)
-      : undefined,
     tech: safeParseArray(row.tech_json),
     tagline: row.tagline,
     highlight: Boolean(row.highlight),
     pinnedOrder: Number(row.pinned_order ?? 0),
-    articleSlug: row.article_slug ?? undefined,
     content: row.content ?? "",
     demoUrl: row.demo_url ?? undefined,
     repoUrl: row.repo_url,
@@ -252,8 +238,8 @@ export async function getProjectBySlug(
 ): Promise<GardenProject | null> {
   const sql = await getDb()
   const rows = (await sql`
-    SELECT slug, name, year, category, tech_json, tagline,
-           highlight, article_slug, content, demo_url, repo_url, pinned_order
+    SELECT slug, name, year, tech_json, tagline,
+           highlight, content, demo_url, repo_url, pinned_order
     FROM projects WHERE slug = ${slug}
   `) as unknown as ProjectRow[]
 
@@ -266,14 +252,10 @@ export async function getProjectBySlug(
     slug: row.slug,
     name: row.name,
     year: row.year,
-    category: VALID_CATEGORIES.has(row.category as ProjectCategory)
-      ? (row.category as ProjectCategory)
-      : undefined,
     tech: safeParseArray(row.tech_json),
     tagline: row.tagline,
     highlight: Boolean(row.highlight),
     pinnedOrder: Number(row.pinned_order ?? 0),
-    articleSlug: row.article_slug ?? undefined,
     content: row.content ?? "",
     demoUrl: row.demo_url ?? undefined,
     repoUrl: row.repo_url,
@@ -422,20 +404,21 @@ export async function upsertProject(
     throw new Error("Project slug or name is required.")
   }
 
-  const targetArticleSlug = input.articleSlug?.trim() || null
-  if (targetArticleSlug) {
-    const existingArticle = await sql`
-      SELECT slug FROM articles WHERE slug = ${targetArticleSlug}
-    `
-    if (existingArticle.length === 0) {
-      throw new Error(`Linked article "${targetArticleSlug}" does not exist.`)
-    }
-  }
-
   const lookupSlug = originalSlug?.trim() || nextSlug
   const existingRows = await sql`
-    SELECT sort_order FROM projects WHERE slug = ${lookupSlug}
+    SELECT highlight, pinned_order FROM projects WHERE slug = ${lookupSlug}
   `
+
+  // A project that becomes pinned here goes to the end of the pinned list
+  const existing = existingRows[0]
+  let pinnedOrder = Number(existing?.pinned_order ?? 0)
+  if (input.highlight && !existing?.highlight) {
+    const maxRows = (await sql`
+      SELECT COALESCE(MAX(pinned_order), -1) AS max_order
+      FROM projects WHERE highlight = TRUE
+    `) as Array<{ max_order: number }>
+    pinnedOrder = Number(maxRows[0]?.max_order ?? -1) + 1
+  }
 
   const cleanTech = JSON.stringify(
     input.tech.map((t) => t.trim().replace(/^#/, "")).filter(Boolean)
@@ -457,12 +440,11 @@ export async function upsertProject(
         slug = ${nextSlug},
         name = ${input.name.trim()},
         year = ${input.year.trim()},
-        category = ${input.category ?? "Backend"},
         tech_json = ${cleanTech},
         tagline = ${input.tagline.trim()},
         highlight = ${Boolean(input.highlight)},
-        article_slug = ${targetArticleSlug},
         content = ${cleanContent},
+        pinned_order = ${pinnedOrder},
         demo_url = ${input.demoUrl?.trim() || null},
         repo_url = ${input.repoUrl.trim()}
       WHERE slug = ${lookupSlug}
@@ -483,131 +465,38 @@ export async function upsertProject(
 
     await sql`
       INSERT INTO projects (
-        slug, name, year, category, tech_json, tagline,
-        highlight, article_slug, content, demo_url, repo_url, sort_order
+        slug, name, year, tech_json, tagline,
+        highlight, content, demo_url, repo_url, sort_order, pinned_order
       ) VALUES (
         ${nextSlug},
         ${input.name.trim()},
         ${input.year.trim()},
-        ${input.category ?? "Backend"},
         ${cleanTech},
         ${input.tagline.trim()},
         ${Boolean(input.highlight)},
-        ${targetArticleSlug},
         ${cleanContent},
         ${input.demoUrl?.trim() || null},
         ${input.repoUrl.trim()},
-        ${nextOrder}
+        ${nextOrder},
+        ${pinnedOrder}
       )
     `
   }
 
   revalidatePortfolioRoutes(
-    targetArticleSlug ? [targetArticleSlug] : [],
+    [],
     [nextSlug, ...(originalSlug ? [originalSlug] : [])]
   )
   return getProjects()
 }
 
-export interface ProjectWriteupInput {
-  enabled: boolean
-  slug?: string
-  title: string
-  date: string
-  readTime: string
-  topic: string
-  tags: string[]
-  isNew?: boolean
-  summary: string
-  markdown: string
-}
-
-export async function saveProjectWithArticle(params: {
-  project: GardenProject
-  originalSlug?: string
-  writeup?: ProjectWriteupInput
-  originalArticleSlug?: string
-  removeWriteup?: boolean
-}): Promise<{ projects: GardenProject[]; articles: GardenArticle[] }> {
-  const { project, originalSlug, writeup, originalArticleSlug, removeWriteup } =
-    params
-  const sql = await getDb()
-
-  if (writeup) {
-    if (writeup.enabled) {
-      const targetWriteupSlug = slugifyInput(
-        writeup.slug || project.articleSlug || project.slug || project.name
-      )
-      if (!targetWriteupSlug) {
-        throw new Error("Writeup slug or title is required.")
-      }
-      await upsertArticle(
-        {
-          slug: targetWriteupSlug,
-          title: writeup.title.trim() || project.name.trim(),
-          date: writeup.date.trim() || new Date().toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-            year: "numeric",
-          }),
-          readTime: writeup.readTime.trim() || "5 min read",
-          topic: writeup.topic.trim() || project.category || "Project",
-          tags: writeup.tags,
-          isNew: Boolean(writeup.isNew),
-          summary: writeup.summary.trim() || project.tagline.trim(),
-          markdown: writeup.markdown,
-        },
-        originalArticleSlug
-      )
-      await upsertProject(
-        { ...project, articleSlug: targetWriteupSlug },
-        originalSlug
-      )
-    } else {
-      await upsertProject({ ...project, articleSlug: undefined }, originalSlug)
-      if (removeWriteup && originalArticleSlug) {
-        const refs = await sql`
-          SELECT slug FROM projects WHERE article_slug = ${originalArticleSlug}
-        `
-        if (refs.length === 0) {
-          await sql`DELETE FROM articles WHERE slug = ${originalArticleSlug}`
-          revalidatePortfolioRoutes([originalArticleSlug])
-        }
-      }
-    }
-  } else {
-    await upsertProject(project, originalSlug)
-  }
-
-  const [projects, articles] = await Promise.all([getProjects(), getArticles()])
-  return { projects, articles }
-}
-
 export async function deleteProject(
-  slug: string,
-  removeLinkedWriteup = false
-): Promise<{ projects: GardenProject[]; articles: GardenArticle[] }> {
+  slug: string
+): Promise<{ projects: GardenProject[] }> {
   const sql = await getDb()
-  const existing = (await sql`
-    SELECT article_slug FROM projects WHERE slug = ${slug}
-  `) as Array<{ article_slug: string | null }>
-  const linkedSlug = existing[0]?.article_slug
-
   await sql`DELETE FROM projects WHERE slug = ${slug}`
-
-  if (removeLinkedWriteup && linkedSlug) {
-    const stillUsed = await sql`
-      SELECT slug FROM projects WHERE article_slug = ${linkedSlug}
-    `
-    if (stillUsed.length === 0) {
-      await sql`DELETE FROM articles WHERE slug = ${linkedSlug}`
-      revalidatePortfolioRoutes([linkedSlug])
-    }
-  }
-
-  revalidatePortfolioRoutes()
-  const [projects, articles] = await Promise.all([getProjects(), getArticles()])
-  return { projects, articles }
+  revalidatePortfolioRoutes([], [slug])
+  return { projects: await getProjects() }
 }
 
 export async function toggleProjectPin(
@@ -692,29 +581,19 @@ export async function upsertArticle(
       }
     }
 
-    await sql.transaction((txn) => [
-      txn`
-        UPDATE articles SET
-          slug = ${nextSlug},
-          title = ${input.title.trim()},
-          date = ${input.date.trim()},
-          read_time = ${input.readTime.trim()},
-          topic = ${input.topic.trim()},
-          tags_json = ${cleanTags},
-          is_new = ${Boolean(input.isNew)},
-          summary = ${input.summary.trim()},
-          markdown = ${input.markdown}
-        WHERE slug = ${lookupSlug}
-      `,
-      ...(lookupSlug !== nextSlug
-        ? [
-            txn`
-              UPDATE projects SET article_slug = ${nextSlug}
-              WHERE article_slug = ${lookupSlug}
-            `,
-          ]
-        : []),
-    ])
+    await sql`
+      UPDATE articles SET
+        slug = ${nextSlug},
+        title = ${input.title.trim()},
+        date = ${input.date.trim()},
+        read_time = ${input.readTime.trim()},
+        topic = ${input.topic.trim()},
+        tags_json = ${cleanTags},
+        is_new = ${Boolean(input.isNew)},
+        summary = ${input.summary.trim()},
+        markdown = ${input.markdown}
+      WHERE slug = ${lookupSlug}
+    `
   } else {
     const conflict = await sql`
       SELECT slug FROM articles WHERE slug = ${nextSlug}
@@ -752,19 +631,11 @@ export async function upsertArticle(
   return getArticles()
 }
 
-export async function deleteArticle(slug: string): Promise<{
-  articles: GardenArticle[]
-  projects: GardenProject[]
-}> {
+export async function deleteArticle(
+  slug: string
+): Promise<{ articles: GardenArticle[] }> {
   const sql = await getDb()
-  await sql.transaction((txn) => [
-    txn`UPDATE projects SET article_slug = NULL WHERE article_slug = ${slug}`,
-    txn`DELETE FROM articles WHERE slug = ${slug}`,
-  ])
+  await sql`DELETE FROM articles WHERE slug = ${slug}`
   revalidatePortfolioRoutes([slug])
-  const [articles, projects] = await Promise.all([
-    getArticles(),
-    getProjects(),
-  ])
-  return { articles, projects }
+  return { articles: await getArticles() }
 }

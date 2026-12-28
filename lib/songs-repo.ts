@@ -52,19 +52,18 @@ export async function getDailySongs(): Promise<DailySong[]> {
   return rows.map(mapSongRow)
 }
 
-export async function getCurrentDailySong(): Promise<DailySong | null> {
-  const sql = await getDb()
-  const rows = (await sql`
-    SELECT id, song_date, title, artist, url, thumbnail_url, note
-    FROM daily_songs
-    ORDER BY song_date DESC, id DESC
-    LIMIT 1
-  `) as unknown as DailySongRow[]
+/** Songs dated today or earlier (IST); future ones stay hidden. */
+export async function getPublishedSongs(): Promise<DailySong[]> {
+  const today = getTodaySongDate()
+  return (await getDailySongs()).filter((song) => song.songDate <= today)
+}
 
-  return rows[0] ? mapSongRow(rows[0]) : null
+export async function getCurrentDailySong(): Promise<DailySong | null> {
+  return (await getPublishedSongs())[0] ?? null
 }
 
 export async function upsertDailySong(input: {
+  id?: number
   songDate?: string
   title: string
   artist?: string
@@ -78,6 +77,33 @@ export async function upsertDailySong(input: {
   const finalUrl = parsed?.canonicalUrl ?? input.url.trim()
   const finalThumb =
     input.thumbnailUrl?.trim() || parsed?.thumbnailUrl || ""
+
+  if (input.id) {
+    // Editing: change this row, including its date
+    const taken = await sql`
+      SELECT id FROM daily_songs
+      WHERE song_date = ${songDate} AND id <> ${input.id}
+    `
+    if (taken.length > 0) {
+      throw new Error(`Another song already uses ${songDate}.`)
+    }
+    const updated = await sql`
+      UPDATE daily_songs SET
+        song_date = ${songDate},
+        title = ${input.title.trim()},
+        artist = ${input.artist?.trim() ?? ""},
+        url = ${finalUrl},
+        thumbnail_url = ${finalThumb},
+        note = ${input.note?.trim() ?? ""}
+      WHERE id = ${input.id}
+      RETURNING id
+    `
+    if (updated.length === 0) {
+      throw new Error("That song no longer exists.")
+    }
+    revalidateSongRoutes()
+    return getDailySongs()
+  }
 
   await sql`
     INSERT INTO daily_songs (song_date, title, artist, url, thumbnail_url, note)

@@ -132,6 +132,7 @@ export const togglePinSchema = z.object({
 })
 
 export const dailySongSchema = z.object({
+  id: z.number().int().positive().optional(),
   songDate: z
     .string()
     .trim()

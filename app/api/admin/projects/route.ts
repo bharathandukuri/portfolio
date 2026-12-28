@@ -3,7 +3,6 @@ import { NextResponse } from "next/server"
 import { requireAdminRequest } from "@/lib/admin-auth"
 import {
   deleteProject,
-  getArticles,
   getProjects,
   reorderPinnedProjects,
   reorderProjects,
@@ -22,8 +21,7 @@ export async function GET() {
   if (unauthorized) {
     return unauthorized
   }
-  const [projects, articles] = await Promise.all([getProjects(), getArticles()])
-  return NextResponse.json({ projects, articles })
+  return NextResponse.json({ projects: await getProjects() })
 }
 
 export async function POST(request: Request) {
@@ -124,7 +122,7 @@ export async function DELETE(request: Request) {
         { status: 400 }
       )
     }
-    const result = await deleteProject(slug, false)
+    const result = await deleteProject(slug)
     return NextResponse.json(result)
   } catch (err) {
     return NextResponse.json(

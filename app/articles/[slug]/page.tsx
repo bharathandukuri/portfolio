@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
-import { notFound, redirect } from "next/navigation"
+import { notFound } from "next/navigation"
 
 import { ArticleReaderView } from "@/components/portfolio/ArticleReaderView"
 import {
   getArticleBySlug,
   getArticles,
   getPortfolioProfile,
-  getProjects,
 } from "@/lib/portfolio-repo"
 
 export const dynamic = "force-dynamic"
@@ -35,14 +34,6 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params
-  const projects = await getProjects()
-  const matchedProject = projects.find(
-    (p) => p.articleSlug === slug || p.slug === slug
-  )
-  if (matchedProject && matchedProject.content.trim()) {
-    redirect(`/projects/${matchedProject.slug}`)
-  }
-
   const articles = await getArticles()
   const index = articles.findIndex((post) => post.slug === slug)
   if (index === -1) {

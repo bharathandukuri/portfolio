@@ -4,8 +4,10 @@ import {
   ADMIN_COOKIE_NAME,
   attachAdminSessionCookie,
   changeAdminPasscode,
+  clearLoginAttempts,
   getAdminSessionStatus,
   initializeFirstPasscode,
+  registerLoginAttempt,
   requireAdminRequest,
   verifyPasscode,
 } from "@/lib/admin-auth"
@@ -46,6 +48,12 @@ export async function POST(request: Request) {
           { status: 400 }
         )
       }
+      if (process.env.NODE_ENV === "production") {
+        return NextResponse.json(
+          { error: "Set ADMIN_PASSWORD in the server environment first." },
+          { status: 403 }
+        )
+      }
       const passcode = String(body.passcode ?? "").trim()
       if (passcode.length < 4) {
         return NextResponse.json(
@@ -53,7 +61,12 @@ export async function POST(request: Request) {
           { status: 400 }
         )
       }
-      await initializeFirstPasscode(passcode)
+      if (!(await initializeFirstPasscode(passcode))) {
+        return NextResponse.json(
+          { error: "Admin passcode is already configured." },
+          { status: 400 }
+        )
+      }
       const response = NextResponse.json({
         configured: true,
         authenticated: true,
@@ -64,12 +77,19 @@ export async function POST(request: Request) {
 
     if (body.action === "login") {
       const passcode = String(body.passcode ?? "")
+      if (!(await registerLoginAttempt())) {
+        return NextResponse.json(
+          { error: "Too many attempts. Try again in 15 minutes." },
+          { status: 429 }
+        )
+      }
       if (!(await verifyPasscode(passcode))) {
         return NextResponse.json(
           { error: "Incorrect admin passcode." },
           { status: 401 }
         )
       }
+      await clearLoginAttempts()
       const status = await getAdminSessionStatus()
       const response = NextResponse.json({
         configured: true,
@@ -94,7 +114,8 @@ export async function POST(request: Request) {
           { status: 400 }
         )
       }
-      return NextResponse.json({ ok: true })
+      // Old tokens are now invalid, so give this browser a new one.
+      return attachAdminSessionCookie(NextResponse.json({ ok: true }))
     }
 
     return NextResponse.json({ error: "Unsupported action." }, { status: 400 })

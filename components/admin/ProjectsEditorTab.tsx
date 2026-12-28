@@ -267,8 +267,16 @@ export function ProjectsEditorTab({
     },
   })
 
+  const [defaults, setDefaults] = React.useState(() =>
+    toProjectFormValues(initialProject)
+  )
+  const loadValues = (values: typeof defaults) => {
+    setDefaults(values)
+    form.reset(values)
+  }
+
   const form = useAppForm({
-    defaultValues: toProjectFormValues(initialProject),
+    defaultValues: defaults,
     validators: { onSubmit: projectSchema },
     onSubmit: async ({ value }) => {
       const cleanSlug = slugifyInput(value.slug || value.name)
@@ -307,7 +315,7 @@ export function ProjectsEditorTab({
   const selectProject = (project: GardenProject) => {
     setSelectedSlug(project.slug)
     setOriginalSlug(project.slug)
-    form.reset(toProjectFormValues(project))
+    loadValues(toProjectFormValues(project))
     setUploadedImages([])
     setEditorInstanceKey(project.slug)
     setConfirmDelete(false)
@@ -318,7 +326,7 @@ export function ProjectsEditorTab({
     setWorkspaceMode("edit")
     setSelectedSlug(null)
     setOriginalSlug(undefined)
-    form.reset(toProjectFormValues(blank))
+    loadValues(toProjectFormValues(blank))
     setUploadedImages([])
     newCounterRef.current += 1
     setEditorInstanceKey(`__new__-${newCounterRef.current}`)

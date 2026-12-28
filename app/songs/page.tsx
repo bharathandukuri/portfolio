@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 
 import { SongsHistoryView } from "@/components/portfolio/SongsHistoryView"
 import { getPortfolioProfile } from "@/lib/portfolio-repo"
-import { getDailySongs } from "@/lib/songs-repo"
+import { getPublishedSongs } from "@/lib/songs-repo"
 
 export const dynamic = "force-dynamic"
 
@@ -15,6 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SongsPage() {
-  const songs = await getDailySongs()
+  const songs = await getPublishedSongs()
   return <SongsHistoryView songs={songs} />
 }

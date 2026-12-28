@@ -1,3 +1,4 @@
+import * as React from "react"
 import axios from "axios"
 
 import type { GardenProject } from "@/data/garden"
@@ -18,6 +19,28 @@ export const apiClient = axios.create({
     "Content-Type": "application/json",
   },
 })
+
+const SESSION_EXPIRED_EVENT = "admin-session-expired"
+
+apiClient.interceptors.response.use(undefined, (error) => {
+  // A wrong passcode has a different message, so only dead sessions match
+  if (
+    error.response?.status === 401 &&
+    error.response.data?.error === "Unauthorized"
+  ) {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT))
+  }
+  return Promise.reject(error)
+})
+
+export function useSessionExpired(onExpired: () => void) {
+  const handler = React.useEffectEvent(onExpired)
+  React.useEffect(() => {
+    const listener = () => handler()
+    window.addEventListener(SESSION_EXPIRED_EVENT, listener)
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, listener)
+  }, [])
+}
 
 export function getApiErrorMessage(
   error: unknown,

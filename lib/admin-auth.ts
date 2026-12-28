@@ -1,5 +1,5 @@
 import crypto from "node:crypto"
-import { cookies } from "next/headers"
+import { cookies, headers } from "next/headers"
 import { NextResponse } from "next/server"
 
 import { getDb } from "./db"
@@ -20,13 +20,47 @@ async function getAdminConfigRow(): Promise<AdminConfigRow> {
   return rows[0]
 }
 
+// The signing key includes the current passcode, so changing the passcode
+// invalidates every session issued before it.
 async function getSessionSecret(): Promise<string> {
-  const envSecret = process.env.ADMIN_SESSION_SECRET?.trim()
-  if (envSecret) {
-    return envSecret
-  }
   const row = await getAdminConfigRow()
-  return row.session_secret
+  const secret =
+    process.env.ADMIN_SESSION_SECRET?.trim() || row.session_secret
+  const passcode = process.env.ADMIN_PASSWORD?.trim() || row.password_hash || ""
+  return `${secret}:${passcode}`
+}
+
+const MAX_LOGIN_ATTEMPTS = 5
+
+async function clientKey(): Promise<string> {
+  const forwarded = (await headers()).get("x-forwarded-for")
+  return forwarded?.split(",")[0]?.trim() || "unknown"
+}
+
+/** Counts this attempt first, so parallel guesses cannot slip past the limit. */
+export async function registerLoginAttempt(): Promise<boolean> {
+  const sql = await getDb()
+  const key = await clientKey()
+  const rows = (await sql`
+    INSERT INTO login_attempts (ip, attempts, window_start)
+    VALUES (${key}, 1, NOW())
+    ON CONFLICT (ip) DO UPDATE SET
+      attempts = CASE
+        WHEN login_attempts.window_start < NOW() - INTERVAL '15 minutes' THEN 1
+        ELSE login_attempts.attempts + 1
+      END,
+      window_start = CASE
+        WHEN login_attempts.window_start < NOW() - INTERVAL '15 minutes' THEN NOW()
+        ELSE login_attempts.window_start
+      END
+    RETURNING attempts
+  `) as Array<{ attempts: number }>
+  return Number(rows[0].attempts) <= MAX_LOGIN_ATTEMPTS
+}
+
+export async function clearLoginAttempts(): Promise<void> {
+  const sql = await getDb()
+  await sql`DELETE FROM login_attempts WHERE ip = ${await clientKey()}`
 }
 
 export async function hasConfiguredPasscode(): Promise<boolean> {
@@ -79,8 +113,12 @@ export async function initializeFirstPasscode(
   }
   const sql = await getDb()
   const hashed = hashPasscode(passcode)
-  await sql`UPDATE admin_config SET password_hash = ${hashed} WHERE id = 1`
-  return true
+  const rows = await sql`
+    UPDATE admin_config SET password_hash = ${hashed}
+    WHERE id = 1 AND password_hash IS NULL
+    RETURNING id
+  `
+  return rows.length > 0
 }
 
 export async function changeAdminPasscode(

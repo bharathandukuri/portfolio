@@ -31,19 +31,16 @@ export interface GardenSeries {
   kind: "systems" | "motion" | "database" | "design"
 }
 
-export type ProjectCategory = "Backend" | "Frontend" | "Systems" | "Databases"
 
 export interface GardenProject {
   slug: string
   name: string
   year: string
-  category?: ProjectCategory
   tech: string[]
   tagline: string
   highlight: boolean
   pinnedOrder?: number
   content: string
-  articleSlug?: string
   demoUrl?: string
   repoUrl: string
 }
@@ -503,85 +500,72 @@ export const OPEN_PROJECTS: GardenProject[] = [
     slug: "ledgerflow",
     name: "LedgerFlow API",
     year: "2026",
-    category: "Backend",
     tech: ["Java", "Spring Boot", "PostgreSQL", "Docker"],
     tagline:
       "Idempotent ledger service using the transactional outbox pattern and optimistic row versioning.",
     highlight: true,
-    content: "",
-    articleSlug: "spring-boot-outbox",
+    content: LATEST_POSTS.find((a) => a.slug === "spring-boot-outbox")?.markdown ?? "",
     repoUrl: "https://github.com/bharathandukuri",
   },
   {
     slug: "pulsequeue",
     name: "PulseQueue",
     year: "2026",
-    category: "Systems",
     tech: ["Java", "Docker", "Linux", "Bash"],
     tagline:
       "Sandboxed background job runner with bounded worker pools and resource isolation.",
     highlight: true,
-    content: "",
-    articleSlug: "queue-backpressure",
+    content: LATEST_POSTS.find((a) => a.slug === "queue-backpressure")?.markdown ?? "",
     repoUrl: "https://github.com/bharathandukuri",
   },
   {
     slug: "helios-log",
     name: "Helios Log",
     year: "2026",
-    category: "Systems",
     tech: ["PostgreSQL", "Linux", "Bash"],
     tagline:
       "Append-only write-ahead log exploring aligned buffers, CRC framing, and batch sync.",
     highlight: true,
-    content: "",
-    articleSlug: "lock-free-wal-rust",
+    content: LATEST_POSTS.find((a) => a.slug === "lock-free-wal-rust")?.markdown ?? "",
     repoUrl: "https://github.com/bharathandukuri",
   },
   {
     slug: "kanso-motion",
     name: "Kanso Portfolio",
     year: "2026",
-    category: "Frontend",
     tech: ["TypeScript", "ReactJS", "Tailwind CSS"],
     tagline:
       "Calm studio developer site with Next.js App Router, GSAP choreography, and Markdown articles.",
     highlight: true,
-    content: "",
-    articleSlug: "lenis-gsap-physics",
+    content: LATEST_POSTS.find((a) => a.slug === "lenis-gsap-physics")?.markdown ?? "",
     repoUrl: "https://github.com/bharathandukuri",
   },
   {
     slug: "pg-safety",
     name: "pg-safety",
     year: "2025",
-    category: "Databases",
     tech: ["PostgreSQL", "Python", "Docker"],
     tagline:
       "Migration checker flagging unsafe ACCESS EXCLUSIVE locks before DDL hits production.",
     highlight: true,
-    content: "",
-    articleSlug: "postgres-zero-downtime",
+    content: LATEST_POSTS.find((a) => a.slug === "postgres-zero-downtime")?.markdown ?? "",
     repoUrl: "https://github.com/bharathandukuri",
   },
   {
     slug: "cmd-palette",
     name: "FocusKey UI",
     year: "2025",
-    category: "Frontend",
     tech: ["TypeScript", "ReactJS", "HTML", "CSS"],
     tagline:
       "Lightweight keyboard-first navigation primitives and ARIA-compliant command menus.",
     highlight: true,
-    content: "",
-    articleSlug: "keyboard-first-ui",
+    content: LATEST_POSTS.find((a) => a.slug === "keyboard-first-ui")?.markdown ?? "",
     repoUrl: "https://github.com/bharathandukuri",
   },
   {
     slug: "cloud-deploy-scripts",
     name: "InfraKick CLI",
     year: "2025",
-    category: "Backend",
     tech: ["Bash", "AWS", "Docker", "Linux"],
     tagline:
       "Idempotent server provisioning scripts for Spring Boot containers and RDS backups.",
@@ -593,7 +577,6 @@ export const OPEN_PROJECTS: GardenProject[] = [
     slug: "query-atlas",
     name: "QueryAtlas",
     year: "2024",
-    category: "Databases",
     tech: ["NodeJS", "MySQL", "MongoDB", "TypeScript"],
     tagline:
       "Unified schema inspector comparing MySQL tables and MongoDB collections side by side.",

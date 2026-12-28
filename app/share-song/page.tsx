@@ -8,6 +8,7 @@ import {
   lookupYtMusicMetadata,
   type YtMusicMetadata,
 } from "@/lib/yt-music"
+import { getDailySongs } from "@/lib/songs-repo"
 
 export const dynamic = "force-dynamic"
 
@@ -43,8 +44,12 @@ export default async function ShareSongPage({
     }
   }
 
+  // Includes future-dated picks, so only a signed-in admin receives it
+  const songs = session.authenticated ? await getDailySongs() : null
+
   return (
     <ShareSongReceiver
+      songs={songs}
       initialConfigured={session.configured}
       initialAuthenticated={session.authenticated}
       initialManagedByEnv={session.managedByEnv}
