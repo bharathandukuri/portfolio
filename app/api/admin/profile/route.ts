@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 
 import { requireAdminRequest } from "@/lib/admin-auth"
 import {
-  getPortfolioProfile,
+  getPortfolioProfileForAdmin,
   savePortfolioProfile,
 } from "@/lib/portfolio-repo"
 import { profileSchema } from "@/lib/schemas"
@@ -12,7 +12,7 @@ export async function GET() {
   if (unauthorized) {
     return unauthorized
   }
-  return NextResponse.json({ profile: await getPortfolioProfile() })
+  return NextResponse.json({ profile: await getPortfolioProfileForAdmin() })
 }
 
 export async function PUT(request: Request) {

@@ -1,14 +1,14 @@
 import { GardenHero } from "@/components/portfolio/GardenHero"
 import { MoreAboutSection } from "@/components/portfolio/MoreAboutSection"
 import { ProjectsGridSection } from "@/components/portfolio/ProjectsGridSection"
-import { getPortfolioProfile, getProjects } from "@/lib/portfolio-repo"
+import { getPortfolioProfile, getProjectSummaries } from "@/lib/portfolio-repo"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 export default async function Page() {
   const [profile, projects] = await Promise.all([
     getPortfolioProfile(),
-    getProjects(),
+    getProjectSummaries(),
   ])
 
   return (

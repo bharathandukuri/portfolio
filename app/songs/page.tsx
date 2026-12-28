@@ -4,7 +4,7 @@ import { SongsHistoryView } from "@/components/portfolio/SongsHistoryView"
 import { getPortfolioProfile } from "@/lib/portfolio-repo"
 import { getPublishedSongs } from "@/lib/songs-repo"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getPortfolioProfile()

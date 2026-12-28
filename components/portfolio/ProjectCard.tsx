@@ -4,9 +4,10 @@ import * as React from "react"
 import Link from "next/link"
 
 import type { GardenProject } from "@/data/garden"
+import type { ProjectSummary } from "@/lib/portfolio-repo"
 
 interface ProjectCardProps {
-  project: GardenProject
+  project: GardenProject | ProjectSummary
   showTech?: boolean
   activeTech?: string | null
   onToggleTech?: (tech: string) => void
@@ -20,7 +21,10 @@ export function ProjectCard({
   onToggleTech,
   className = "",
 }: ProjectCardProps) {
-  const hasContent = Boolean(project.content?.trim())
+  const hasContent =
+    "hasContent" in project
+      ? project.hasContent
+      : Boolean(project.content?.trim())
   const detailHref = `/projects/${project.slug}`
 
   return (

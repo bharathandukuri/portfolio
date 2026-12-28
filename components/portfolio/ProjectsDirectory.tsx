@@ -6,12 +6,12 @@ import { useSearchParams } from "next/navigation"
 import { ArrowLeft, RotateCcw, Search, X } from "lucide-react"
 import { useReducedMotion } from "motion/react"
 
-import type { GardenProject } from "@/data/garden"
+import type { ProjectSummary } from "@/lib/portfolio-repo"
 import { gsap, useGSAP } from "@/lib/gsap"
 import { ProjectCard } from "./ProjectCard"
 
 interface ProjectsDirectoryProps {
-  projects: GardenProject[]
+  projects: ProjectSummary[]
 }
 
 export function ProjectsDirectory({ projects }: ProjectsDirectoryProps) {

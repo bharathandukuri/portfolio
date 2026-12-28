@@ -5,10 +5,10 @@ import { ProjectDetailView } from "@/components/portfolio/ProjectDetailView"
 import {
   getPortfolioProfile,
   getProjectBySlug,
-  getProjects,
+  getProjectSummaries,
 } from "@/lib/portfolio-repo"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 export const dynamicParams = true
 
 interface ProjectPageProps {
@@ -34,14 +34,15 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { slug } = await params
-  const projects = await getProjects()
-  const index = projects.findIndex((item) => item.slug === slug)
-  if (index === -1) {
+  const [project, summaries] = await Promise.all([
+    getProjectBySlug(slug),
+    getProjectSummaries(),
+  ])
+  if (!project) {
     notFound()
   }
 
-  const project = projects[index]
-  const projectsWithContent = projects.filter((p) => p.content.trim())
+  const projectsWithContent = summaries.filter((p) => p.hasContent)
   const contentIdx = projectsWithContent.findIndex(
     (p) => p.slug === project.slug
   )

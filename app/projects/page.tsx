@@ -2,9 +2,9 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { ProjectsDirectory } from "@/components/portfolio/ProjectsDirectory"
-import { getPortfolioProfile, getProjects } from "@/lib/portfolio-repo"
+import { getPortfolioProfile, getProjectSummaries } from "@/lib/portfolio-repo"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getPortfolioProfile()
@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProjectsPage() {
-  const projects = await getProjects()
+  const projects = await getProjectSummaries()
 
   return (
     <Suspense>

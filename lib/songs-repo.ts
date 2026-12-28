@@ -1,4 +1,5 @@
-import { revalidatePath } from "next/cache"
+import { cache } from "react"
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache"
 
 import { getDb } from "./db"
 import { getTodaySongDate, parseYtMusicUrl } from "./yt-music"
@@ -36,6 +37,7 @@ function mapSongRow(row: DailySongRow): DailySong {
 }
 
 function revalidateSongRoutes() {
+  revalidateTag("songs", { expire: 0 })
   revalidatePath("/", "layout")
   revalidatePath("/")
   revalidatePath("/songs")
@@ -52,15 +54,21 @@ export async function getDailySongs(): Promise<DailySong[]> {
   return rows.map(mapSongRow)
 }
 
-/** Songs dated today or earlier (IST); future ones stay hidden. */
-export async function getPublishedSongs(): Promise<DailySong[]> {
-  const today = getTodaySongDate()
-  return (await getDailySongs()).filter((song) => song.songDate <= today)
-}
+const getCachedDailySongs = unstable_cache(
+  () => getDailySongs(),
+  ["daily-songs-v1"],
+  { tags: ["songs"], revalidate: 300 }
+)
 
-export async function getCurrentDailySong(): Promise<DailySong | null> {
+/** Songs dated today or earlier (IST); future ones stay hidden. */
+export const getPublishedSongs = cache(async (): Promise<DailySong[]> => {
+  const today = getTodaySongDate()
+  return (await getCachedDailySongs()).filter((song) => song.songDate <= today)
+})
+
+export const getCurrentDailySong = cache(async (): Promise<DailySong | null> => {
   return (await getPublishedSongs())[0] ?? null
-}
+})
 
 export async function upsertDailySong(input: {
   id?: number

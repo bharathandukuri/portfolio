@@ -241,7 +241,7 @@ export function GardenHero({ profile }: GardenHeroProps) {
                       profile.resume.sourceType === "url" &&
                       profile.resume.externalUrl
                         ? profile.resume.externalUrl
-                        : "/api/resume"
+                        : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
                     }
                     target="_blank"
                     rel="noreferrer"

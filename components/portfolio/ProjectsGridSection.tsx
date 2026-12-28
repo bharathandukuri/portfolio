@@ -4,7 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { useReducedMotion } from "motion/react"
 
-import type { GardenProject } from "@/data/garden"
+import type { ProjectSummary } from "@/lib/portfolio-repo"
 import { gsap, useGSAP } from "@/lib/gsap"
 import { ProjectCard } from "./ProjectCard"
 
@@ -21,7 +21,7 @@ function GitHubHeadingMark() {
 }
 
 interface ProjectsGridSectionProps {
-  projects: GardenProject[]
+  projects: ProjectSummary[]
 }
 
 export function ProjectsGridSection({ projects }: ProjectsGridSectionProps) {

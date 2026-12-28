@@ -9,12 +9,13 @@ import {
   toggleTaskAtLine,
 } from "@/components/markdown-preview"
 import type { GardenProject } from "@/data/garden"
+import type { ProjectSummary } from "@/lib/portfolio-repo"
 import { GitHubGlyph } from "./SocialGlyphs"
 
 interface ProjectDetailViewProps {
   project: GardenProject
-  prevProject: GardenProject | null
-  nextProject: GardenProject | null
+  prevProject: GardenProject | ProjectSummary | null
+  nextProject: GardenProject | ProjectSummary | null
 }
 
 export function ProjectDetailView({

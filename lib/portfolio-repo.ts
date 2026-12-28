@@ -1,4 +1,6 @@
-import { revalidatePath } from "next/cache"
+import crypto from "node:crypto"
+import { cache } from "react"
+import { revalidatePath, revalidateTag, unstable_cache } from "next/cache"
 
 import type {
   EducationEntry,
@@ -36,10 +38,28 @@ export interface PortfolioProfileData {
   resume?: ResumeMeta | null
 }
 
+export interface SearchProjectItem {
+  slug: string
+  name: string
+  year: string
+  tech: string[]
+  hasContent: boolean
+}
+
+export interface SearchArticleItem {
+  slug: string
+  title: string
+  date: string
+}
+
+export interface ProjectSummary extends Omit<GardenProject, "content"> {
+  hasContent: boolean
+}
+
 export interface PortfolioSnapshot {
   profile: PortfolioProfileData
-  projects: GardenProject[]
-  articles: GardenArticle[]
+  searchProjects: SearchProjectItem[]
+  searchArticles: SearchArticleItem[]
 }
 
 interface ProfileRow {
@@ -60,6 +80,7 @@ interface ProfileRow {
 }
 
 interface EducationRow {
+  id: number
   dates: string
   institution: string
   degree: string
@@ -67,6 +88,7 @@ interface EducationRow {
 }
 
 interface ExperienceRow {
+  id: number
   dates: string
   role: string
   company: string
@@ -128,10 +150,31 @@ function safeParseSkillItems(json: string): SkillItem[] {
   }
 }
 
+function toMediaUrl(
+  kind: "education" | "experience" | "hero",
+  id: number,
+  rawUrl: string | null | undefined
+): string | undefined {
+  const value = rawUrl?.trim()
+  if (!value) return undefined
+  if (value.startsWith("data:image/")) {
+    const hash = crypto
+      .createHash("sha256")
+      .update(value)
+      .digest("hex")
+      .slice(0, 10)
+    return `/api/media/${kind}/${id}?v=${hash}`
+  }
+  return value
+}
+
 export function revalidatePortfolioRoutes(
   extraArticleSlugs: string[] = [],
   extraProjectSlugs: string[] = []
 ) {
+  revalidateTag("portfolio", { expire: 0 })
+  revalidateTag("projects", { expire: 0 })
+  revalidateTag("articles", { expire: 0 })
   revalidatePath("/", "layout")
   revalidatePath("/")
   revalidatePath("/projects")
@@ -147,7 +190,9 @@ export function revalidatePortfolioRoutes(
   }
 }
 
-export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
+async function queryPortfolioProfile(
+  proxyDataUrls: boolean
+): Promise<PortfolioProfileData> {
   const sql = await getDb()
 
   const [profileRows, eduRows, expRows, skillRows, resumeRows] =
@@ -160,11 +205,11 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
         FROM profile_settings WHERE id = 1
       `,
       sql`
-        SELECT dates, institution, degree, logo_url
+        SELECT id, dates, institution, degree, logo_url
         FROM education ORDER BY sort_order ASC, id ASC
       `,
       sql`
-        SELECT dates, role, company, location, logo_url, summary
+        SELECT id, dates, role, company, location, logo_url, summary
         FROM experience ORDER BY sort_order ASC, id ASC
       `,
       sql`
@@ -216,7 +261,9 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
       row.hero_illustration === "crt" || row.hero_illustration === "custom"
         ? row.hero_illustration
         : "moonknight",
-    heroIllustrationUrl: row.hero_illustration_url || "",
+    heroIllustrationUrl: proxyDataUrls
+      ? (toMediaUrl("hero", 1, row.hero_illustration_url) ?? "")
+      : row.hero_illustration_url || "",
     email: row.email,
     githubUrl: row.github_url,
     githubHandle: row.github_handle,
@@ -225,14 +272,18 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
       dates: e.dates,
       institution: e.institution,
       degree: e.degree,
-      logoUrl: e.logo_url || undefined,
+      logoUrl: proxyDataUrls
+        ? toMediaUrl("education", Number(e.id), e.logo_url)
+        : e.logo_url || undefined,
     })),
     experienceTimeline: (expRows as unknown as ExperienceRow[]).map((e) => ({
       dates: e.dates,
       role: e.role,
       company: e.company,
       location: e.location || undefined,
-      logoUrl: e.logo_url || undefined,
+      logoUrl: proxyDataUrls
+        ? toMediaUrl("experience", Number(e.id), e.logo_url)
+        : e.logo_url || undefined,
       summary: e.summary,
     })),
     skillGroups: (skillRows as unknown as SkillGroupRow[]).map((g) => ({
@@ -242,6 +293,20 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
     resume,
   }
 }
+
+export async function getPortfolioProfileForAdmin(): Promise<PortfolioProfileData> {
+  return queryPortfolioProfile(false)
+}
+
+const getCachedPortfolioProfile = unstable_cache(
+  () => queryPortfolioProfile(true),
+  ["portfolio-profile-v1"],
+  { tags: ["portfolio"], revalidate: 3600 }
+)
+
+export const getPortfolioProfile = cache(
+  async (): Promise<PortfolioProfileData> => getCachedPortfolioProfile()
+)
 
 export async function getProjects(): Promise<GardenProject[]> {
   const sql = await getDb()
@@ -265,92 +330,157 @@ export async function getProjects(): Promise<GardenProject[]> {
   }))
 }
 
-export async function getProjectBySlug(
+const getCachedProjectBySlug = (slug: string) =>
+  unstable_cache(
+    async (): Promise<GardenProject | null> => {
+      const sql = await getDb()
+      const rows = (await sql`
+        SELECT slug, name, year, tech_json, tagline,
+               highlight, content, demo_url, repo_url, pinned_order
+        FROM projects WHERE slug = ${slug}
+      `) as unknown as ProjectRow[]
+
+      const row = rows[0]
+      if (!row) {
+        return null
+      }
+
+      return {
+        slug: row.slug,
+        name: row.name,
+        year: row.year,
+        tech: safeParseArray(row.tech_json),
+        tagline: row.tagline,
+        highlight: Boolean(row.highlight),
+        pinnedOrder: Number(row.pinned_order ?? 0),
+        content: row.content ?? "",
+        demoUrl: row.demo_url ?? undefined,
+        repoUrl: row.repo_url,
+      }
+    },
+    ["project-by-slug-v1", slug],
+    { tags: ["projects"], revalidate: 3600 }
+  )()
+
+export const getProjectBySlug = cache(
+  async (slug: string): Promise<GardenProject | null> =>
+    getCachedProjectBySlug(slug)
+)
+
+interface ProjectSummaryRow {
   slug: string
-): Promise<GardenProject | null> {
-  const sql = await getDb()
-  const rows = (await sql`
-    SELECT slug, name, year, tech_json, tagline,
-           highlight, content, demo_url, repo_url, pinned_order
-    FROM projects WHERE slug = ${slug}
-  `) as unknown as ProjectRow[]
-
-  const row = rows[0]
-  if (!row) {
-    return null
-  }
-
-  return {
-    slug: row.slug,
-    name: row.name,
-    year: row.year,
-    tech: safeParseArray(row.tech_json),
-    tagline: row.tagline,
-    highlight: Boolean(row.highlight),
-    pinnedOrder: Number(row.pinned_order ?? 0),
-    content: row.content ?? "",
-    demoUrl: row.demo_url ?? undefined,
-    repoUrl: row.repo_url,
-  }
+  name: string
+  year: string
+  tech_json: string
+  tagline: string
+  highlight: boolean
+  has_content: boolean
+  demo_url: string | null
+  repo_url: string
+  pinned_order: number
 }
 
-export async function getArticles(): Promise<GardenArticle[]> {
-  const sql = await getDb()
-  const rows = (await sql`
-    SELECT slug, title, date, read_time, topic, tags_json,
-           is_new, summary, markdown
-    FROM articles ORDER BY sort_order ASC, title ASC
-  `) as unknown as ArticleRow[]
+const getCachedProjectSummaries = unstable_cache(
+  async (): Promise<ProjectSummary[]> => {
+    const sql = await getDb()
+    const rows = (await sql`
+      SELECT slug, name, year, tech_json, tagline,
+             highlight,
+             (LENGTH(TRIM(COALESCE(content, ''))) > 0) AS has_content,
+             demo_url, repo_url, pinned_order
+      FROM projects ORDER BY sort_order ASC, year DESC, name ASC
+    `) as unknown as ProjectSummaryRow[]
 
-  return rows.map((row) => ({
-    slug: row.slug,
-    title: row.title,
-    date: row.date,
-    readTime: row.read_time,
-    topic: row.topic,
-    tags: safeParseArray(row.tags_json),
-    isNew: Boolean(row.is_new),
-    summary: row.summary,
-    markdown: row.markdown,
-  }))
+    return rows.map((row) => ({
+      slug: row.slug,
+      name: row.name,
+      year: row.year,
+      tech: safeParseArray(row.tech_json),
+      tagline: row.tagline,
+      highlight: Boolean(row.highlight),
+      pinnedOrder: Number(row.pinned_order ?? 0),
+      hasContent: Boolean(row.has_content),
+      demoUrl: row.demo_url ?? undefined,
+      repoUrl: row.repo_url,
+    }))
+  },
+  ["project-summaries-v1"],
+  { tags: ["projects"], revalidate: 3600 }
+)
+
+export const getProjectSummaries = cache(
+  async (): Promise<ProjectSummary[]> => getCachedProjectSummaries()
+)
+
+const getCachedArticles = unstable_cache(
+  async (): Promise<GardenArticle[]> => {
+    const sql = await getDb()
+    const rows = (await sql`
+      SELECT slug, title, date, read_time, topic, tags_json,
+             is_new, summary, markdown
+      FROM articles ORDER BY sort_order ASC, title ASC
+    `) as unknown as ArticleRow[]
+
+    return rows.map((row) => ({
+      slug: row.slug,
+      title: row.title,
+      date: row.date,
+      readTime: row.read_time,
+      topic: row.topic,
+      tags: safeParseArray(row.tags_json),
+      isNew: Boolean(row.is_new),
+      summary: row.summary,
+      markdown: row.markdown,
+    }))
+  },
+  ["articles-v1"],
+  { tags: ["articles"], revalidate: 3600 }
+)
+
+export async function getArticles(): Promise<GardenArticle[]> {
+  return getCachedArticles()
 }
 
 export async function getArticleBySlug(
   slug: string
 ): Promise<GardenArticle | null> {
-  const sql = await getDb()
-  const rows = (await sql`
-    SELECT slug, title, date, read_time, topic, tags_json,
-           is_new, summary, markdown
-    FROM articles WHERE slug = ${slug}
-  `) as unknown as ArticleRow[]
-
-  const row = rows[0]
-  if (!row) {
-    return null
-  }
-
-  return {
-    slug: row.slug,
-    title: row.title,
-    date: row.date,
-    readTime: row.read_time,
-    topic: row.topic,
-    tags: safeParseArray(row.tags_json),
-    isNew: Boolean(row.is_new),
-    summary: row.summary,
-    markdown: row.markdown,
-  }
+  const articles = await getCachedArticles()
+  return articles.find((a) => a.slug === slug) ?? null
 }
 
-export async function getPortfolioSnapshot(): Promise<PortfolioSnapshot> {
-  const [profile, projects, articles] = await Promise.all([
-    getPortfolioProfile(),
-    getProjects(),
-    getArticles(),
-  ])
-  return { profile, projects, articles }
-}
+const getCachedSearchArticles = unstable_cache(
+  async (): Promise<SearchArticleItem[]> => {
+    const sql = await getDb()
+    const rows = (await sql`
+      SELECT slug, title, date
+      FROM articles ORDER BY sort_order ASC, title ASC
+    `) as unknown as Array<{ slug: string; title: string; date: string }>
+    return rows
+  },
+  ["search-articles-v1"],
+  { tags: ["articles"], revalidate: 3600 }
+)
+
+export const getPortfolioSnapshot = cache(
+  async (): Promise<PortfolioSnapshot> => {
+    const [profile, projectSummaries, searchArticles] = await Promise.all([
+      getPortfolioProfile(),
+      getProjectSummaries(),
+      getCachedSearchArticles(),
+    ])
+    return {
+      profile,
+      searchProjects: projectSummaries.map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        year: p.year,
+        tech: p.tech,
+        hasContent: p.hasContent,
+      })),
+      searchArticles,
+    }
+  }
+)
 
 export async function savePortfolioProfile(
   input: PortfolioProfileData
@@ -423,7 +553,7 @@ export async function savePortfolioProfile(
   ])
 
   revalidatePortfolioRoutes()
-  return getPortfolioProfile()
+  return getPortfolioProfileForAdmin()
 }
 
 export async function upsertProject(

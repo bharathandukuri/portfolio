@@ -17,15 +17,18 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { useTheme } from "next-themes"
 
-import type { GardenArticle, GardenProject } from "@/data/garden"
+import type {
+  SearchArticleItem,
+  SearchProjectItem,
+} from "@/lib/portfolio-repo"
 import { useMounted } from "@/hooks/use-mounted"
 import { useSmoothScroll } from "./SmoothScroll"
 
 interface CommandSearchModalProps {
   isOpen: boolean
   onClose: () => void
-  projects: GardenProject[]
-  articles: GardenArticle[]
+  projects: SearchProjectItem[]
+  articles: SearchArticleItem[]
   resumeUrl?: string | null
 }
 
@@ -139,7 +142,7 @@ function SearchDialogContent({
         icon: <FolderGit2 className="h-4 w-4 text-tg-accent" />,
         run: () => {
           onClose()
-          if (project.content.trim()) {
+          if (project.hasContent) {
             router.push(`/projects/${project.slug}`)
           } else {
             router.push(`/projects?q=${encodeURIComponent(project.name)}`)

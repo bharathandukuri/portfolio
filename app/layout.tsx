@@ -13,7 +13,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { getPortfolioProfile, getPortfolioSnapshot } from "@/lib/portfolio-repo"
 import { getCurrentDailySong } from "@/lib/songs-repo"
 
-export const dynamic = "force-dynamic"
+export const revalidate = 3600
 
 export async function generateMetadata(): Promise<Metadata> {
   const profile = await getPortfolioProfile()
@@ -72,8 +72,8 @@ export default async function RootLayout({
             <PortfolioShell
               profile={snapshot.profile}
               currentSong={currentSong}
-              projects={snapshot.projects}
-              articles={snapshot.articles}
+              projects={snapshot.searchProjects}
+              articles={snapshot.searchArticles}
             >
               {children}
             </PortfolioShell>

@@ -1,4 +1,4 @@
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 
 import { getDb } from "./db"
 
@@ -60,6 +60,7 @@ export function isPdfBuffer(buffer: Buffer): boolean {
 }
 
 function revalidateResumeRoutes() {
+  revalidateTag("portfolio", { expire: 0 })
   revalidatePath("/", "layout")
   revalidatePath("/")
   revalidatePath("/api/resume")

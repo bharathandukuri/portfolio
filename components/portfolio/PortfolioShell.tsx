@@ -4,9 +4,12 @@ import * as React from "react"
 import { usePathname } from "next/navigation"
 import { MotionConfig } from "motion/react"
 
-import type { GardenArticle, GardenProject } from "@/data/garden"
 import { useGardenAccent } from "@/hooks/use-garden-accent"
-import type { PortfolioProfileData } from "@/lib/portfolio-repo"
+import type {
+  PortfolioProfileData,
+  SearchArticleItem,
+  SearchProjectItem,
+} from "@/lib/portfolio-repo"
 import type { DailySong } from "@/lib/songs-repo"
 import { Toaster } from "@/components/ui/sonner"
 import { CommandSearchModal } from "./CommandSearchModal"
@@ -20,8 +23,8 @@ import { SmoothScroll } from "./SmoothScroll"
 interface PortfolioShellProps {
   profile: PortfolioProfileData
   currentSong: DailySong | null
-  projects: GardenProject[]
-  articles: GardenArticle[]
+  projects: SearchProjectItem[]
+  articles: SearchArticleItem[]
   children: React.ReactNode
 }
 
@@ -93,7 +96,7 @@ function PortfolioFrame({
           profile.resume
             ? profile.resume.sourceType === "url" && profile.resume.externalUrl
               ? profile.resume.externalUrl
-              : "/api/resume"
+              : `/api/resume?v=${encodeURIComponent(profile.resume.updatedAt)}`
             : null
         }
       />

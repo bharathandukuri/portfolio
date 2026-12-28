@@ -439,16 +439,11 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
   ])
 }
 
-export async function getDb(): Promise<NeonSql> {
+export async function initDbSchema(): Promise<void> {
   const sql = getSql()
-  if (!globalForDb.__portfolioNeonInitPromise) {
-    globalForDb.__portfolioNeonInitPromise = runSchemaAndSeed(sql).catch(
-      (err) => {
-        globalForDb.__portfolioNeonInitPromise = undefined
-        throw err
-      }
-    )
-  }
-  await globalForDb.__portfolioNeonInitPromise
-  return sql
+  await runSchemaAndSeed(sql)
+}
+
+export async function getDb(): Promise<NeonSql> {
+  return getSql()
 }
