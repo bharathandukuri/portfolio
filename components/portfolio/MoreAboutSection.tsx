@@ -54,14 +54,14 @@ export function MoreAboutSection({ content }: MoreAboutSectionProps) {
         </p>
       </header>
 
-      <div className="tg-card overflow-hidden">
-        <MarkdownPreview
-          content={content}
-          font="sans"
-          typesetClassName="typeset-docs max-w-[48em]"
-          showCodeLineNumbers
-        />
-      </div>
+      <MarkdownPreview
+        content={content}
+        font="sans"
+        typesetClassName="typeset-docs max-w-[65ch]"
+        proseClassName="p-0"
+        contentClassName="mx-0"
+        showCodeLineNumbers
+      />
     </section>
   )
 }

@@ -39,6 +39,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import type { GardenProject } from "@/data/garden"
+import { useIsMobile } from "@/hooks/use-is-mobile"
 import { useScrollSync } from "@/hooks/use-scroll-sync"
 import {
   adminQueryKeys,
@@ -129,6 +130,7 @@ export function ProjectsEditorTab({
   onProjectsUpdated,
 }: ProjectsEditorTabProps) {
   const queryClient = useQueryClient()
+  const isMobile = useIsMobile()
   const initialProject = projects[0] ?? createBlankProject(githubUrlFallback)
   const [workspaceMode, setWorkspaceMode] =
     React.useState<ProjectsWorkspaceMode>("edit")
@@ -425,7 +427,7 @@ export function ProjectsEditorTab({
       ) : (
         <div className="grid w-full grid-cols-1 gap-5 xl:grid-cols-[240px_minmax(0,1fr)]">
           {/* Simple Project List */}
-          <aside className="tg-card h-fit p-2.5">
+          <aside className="tg-card h-fit max-h-[210px] overflow-y-auto p-2.5 xl:max-h-none">
             <div className="space-y-0.5">
               {projects.map((project) => {
                 const active = selectedSlug === project.slug
@@ -730,11 +732,12 @@ export function ProjectsEditorTab({
                       </div>
                     </div>
 
-                    <div className="h-[620px] w-full overflow-hidden rounded-lg border border-tg-border bg-tg-card">
+                    <div className="h-[520px] w-full overflow-hidden rounded-lg border border-tg-border bg-tg-card md:h-[620px]">
                       {editorMode === "edit" && editorPane}
                       {editorMode === "preview" && previewPane}
                       {editorMode === "split" && (
                         <SplitView
+                          orientation={isMobile ? "vertical" : "horizontal"}
                           firstPane={editorPane}
                           secondPane={previewPane}
                           withHandle

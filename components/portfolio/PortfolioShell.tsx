@@ -70,7 +70,7 @@ function PortfolioFrame({
               onOpenSearch={() => setSearchOpen(true)}
             />
 
-            <main className="mx-auto w-full max-w-[1020px] flex-1 px-6 py-6 sm:px-10 sm:py-8">
+            <main className="mx-auto w-full max-w-[1020px] flex-1 px-4 py-5 sm:px-10 sm:py-8">
               {children}
             </main>
 

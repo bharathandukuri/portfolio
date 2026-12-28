@@ -93,6 +93,8 @@ export const GARDEN_PROFILE = {
     "I enjoy building backend APIs and clean web apps with Java, Spring Boot, and React — and learning how reliable software works under the hood.",
   moreAbout:
     "I started learning programming out of curiosity about how websites and backend services talk to each other. Over time, that curiosity grew into a focus on **software architecture**, **databases**, and crafting interfaces that feel calm and fast.\n\nOutside of coursework and side projects, I enjoy exploring open-source tooling, reading engineering writeups on distributed systems, and refining my developer workflow on Linux.",
+  heroIllustration: "moonknight" as "moonknight" | "crt" | "custom",
+  heroIllustrationUrl: "",
   email: "abharath263@gmail.com",
   githubUrl: "https://github.com/bharathandukuri",
   githubHandle: "github.com/bharathandukuri",

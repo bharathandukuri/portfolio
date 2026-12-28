@@ -118,7 +118,7 @@ export function DeviconPickerDialog({
     <>
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent
-          className="w-[92vw] max-w-4xl sm:max-w-4xl"
+          className="max-h-[90dvh] w-[94vw] max-w-4xl overflow-y-auto overscroll-contain sm:w-[92vw] sm:max-w-4xl"
           data-native-cursor
         >
           <DialogHeader>

@@ -241,11 +241,28 @@
 
   body {
     margin: 0;
-    min-height: 100svh;
+    min-height: 100dvh;
     background-color: var(--tg-bg);
     color: var(--tg-text);
     line-height: 1.62;
     overflow-x: clip;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    touch-action: manipulation;
+  }
+
+  /* Prevent iOS Safari auto-zoom when focusing inputs on mobile */
+  @media (max-width: 767px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   }
 
   h1,
@@ -441,7 +458,7 @@
   content: "";
   position: absolute;
   top: 0.55rem;
-  left: calc(50% - 14px);
+  left: 50%;
   transform: translateX(-50%);
   background: radial-gradient(
     circle at 35% 35%,
@@ -452,8 +469,8 @@
     0 0 0 1px color-mix(in srgb, var(--tg-accent) 30%, transparent),
     0 0 0 10px color-mix(in srgb, var(--tg-accent) 8%, transparent);
   border-radius: 50%;
-  height: 120px;
-  width: 120px;
+  height: 136px;
+  width: 136px;
   transition:
     background 0.25s ease,
     box-shadow 0.25s ease;
@@ -463,8 +480,8 @@
   display: block;
   position: relative;
   z-index: 9;
-  width: 150px;
-  max-width: 150px;
+  width: 168px;
+  max-width: 168px;
   margin: 0 auto;
 }
 

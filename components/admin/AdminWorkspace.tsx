@@ -202,7 +202,7 @@ export function AdminWorkspace({
       />
 
       <main
-        className={`w-full px-6 py-6 sm:px-8 sm:py-8 ${
+        className={`w-full px-4 py-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-8 ${
           activeTab === "projects" ? "max-w-none" : "mx-auto max-w-[1260px]"
         }`}
       >

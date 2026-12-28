@@ -28,6 +28,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: "#0e1013",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
 }
 
 const ACCENT_BOOT_SCRIPT = `(function(){try{var v=["yellow","green","pink","lavender","blue"];var s=localStorage.getItem("garden-accent-color");if(s&&v.indexOf(s)!==-1){document.documentElement.setAttribute("data-accent",s);}}catch(e){}})();`

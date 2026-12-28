@@ -185,7 +185,7 @@ function SearchDialogContent({
       role="dialog"
       aria-modal="true"
       aria-label="Search site"
-      className="fixed inset-0 z-[95] flex items-start justify-center bg-black/55 px-4 pt-[13vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[95] flex items-start justify-center bg-black/55 px-3 pt-[max(1rem,6dvh)] pb-4 backdrop-blur-sm sm:px-4 sm:pt-[13dvh]"
     >
       <motion.div
         initial={
@@ -198,27 +198,37 @@ function SearchDialogContent({
         transition={{ duration: 0.18, ease: "easeOut" }}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
-        className="w-full max-w-lg overflow-hidden rounded-xl border-2 border-tg-border bg-tg-bg shadow-2xl"
+        className="flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-xl border-2 border-tg-border bg-tg-bg shadow-2xl"
       >
-        <div className="flex items-center gap-3 border-b border-tg-border px-4 py-3.5">
+        <div className="flex shrink-0 items-center gap-3 border-b border-tg-border px-4 py-3">
           <Search className="h-4 w-4 shrink-0 text-tg-accent" />
           <input
             ref={inputRef}
-            type="text"
+            type="search"
+            inputMode="search"
+            enterKeyHint="search"
+            autoComplete="off"
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
               setActiveIndex(0)
             }}
-            placeholder="Search pages, projects, or articles..."
-            className="w-full cursor-text bg-transparent text-sm text-tg-strong caret-[var(--tg-accent)] placeholder:text-tg-muted focus:outline-none"
+            placeholder="Search pages, projects..."
+            className="w-full cursor-text bg-transparent text-base text-tg-strong caret-[var(--tg-accent)] placeholder:text-tg-muted focus:outline-none sm:text-sm"
           />
-          <kbd className="rounded border border-tg-border px-1.5 py-0.5 font-mono text-[10px] text-tg-muted">
+          <kbd className="hidden rounded border border-tg-border px-1.5 py-0.5 font-mono text-[10px] text-tg-muted sm:inline-block">
             esc
           </kbd>
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded border border-tg-border px-2 py-0.5 font-mono text-[11px] text-tg-muted sm:hidden"
+          >
+            Close
+          </button>
         </div>
 
-        <div className="max-h-[54vh] overflow-y-auto p-2">
+        <div className="max-h-[min(58dvh,420px)] flex-1 overflow-y-auto overscroll-contain p-2">
           {filtered.length === 0 ? (
             <div className="py-10 text-center font-mono text-xs text-tg-muted">
               Nothing found for “{query}”.

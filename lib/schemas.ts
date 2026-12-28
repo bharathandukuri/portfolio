@@ -66,6 +66,8 @@ export const profileSchema = z.object({
   tagline: z.string().trim(),
   bioSummary: z.string(),
   moreAbout: z.string(),
+  heroIllustration: z.enum(["moonknight", "crt", "custom"]),
+  heroIllustrationUrl: z.string().trim().optional(),
   email: z.string().trim().email("Enter a valid email address."),
   githubUrl: requiredUrlSchema,
   githubHandle: z.string().trim(),

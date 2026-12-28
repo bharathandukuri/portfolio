@@ -49,6 +49,8 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
       bio_summary TEXT NOT NULL,
       more_about TEXT NOT NULL DEFAULT '',
       more_about_seeded BOOLEAN NOT NULL DEFAULT FALSE,
+      hero_illustration TEXT NOT NULL DEFAULT 'moonknight',
+      hero_illustration_url TEXT NOT NULL DEFAULT '',
       email TEXT NOT NULL,
       github_url TEXT NOT NULL,
       github_handle TEXT NOT NULL,
@@ -76,6 +78,16 @@ async function runSchemaAndSeed(sql: NeonSql): Promise<void> {
   await sql`
     ALTER TABLE profile_settings
     ADD COLUMN IF NOT EXISTS more_about_seeded BOOLEAN NOT NULL DEFAULT FALSE
+  `
+
+  await sql`
+    ALTER TABLE profile_settings
+    ADD COLUMN IF NOT EXISTS hero_illustration TEXT NOT NULL DEFAULT 'moonknight'
+  `
+
+  await sql`
+    ALTER TABLE profile_settings
+    ADD COLUMN IF NOT EXISTS hero_illustration_url TEXT NOT NULL DEFAULT ''
   `
 
   await sql`

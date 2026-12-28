@@ -72,8 +72,8 @@ export function ImageEditorDialog({
         <DialogContent
           className={
             hasImage
-              ? "flex h-[88vh] max-h-[88vh] w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl"
-              : "p-5 sm:max-w-lg"
+              ? "flex h-[90dvh] max-h-[90dvh] w-[96vw] max-w-[96vw] flex-col gap-0 overflow-hidden p-0 sm:w-full sm:max-w-4xl"
+              : "max-h-[90dvh] w-[94vw] overflow-y-auto p-5 sm:max-w-lg"
           }
         >
           <DialogHeader

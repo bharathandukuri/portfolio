@@ -15,8 +15,8 @@ export function GardenFooter({ profile }: GardenFooterProps) {
   const { scrollTo } = useSmoothScroll()
 
   return (
-    <footer className="mt-8 border-t border-tg-border py-5 text-[13px] min-[800px]:text-[14px]">
-      <section className="mx-auto flex w-full max-w-[1020px] flex-col items-start justify-between gap-4 px-6 py-6 sm:px-10">
+    <footer className="mt-8 border-t border-tg-border py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[13px] min-[800px]:text-[14px]">
+      <section className="mx-auto flex w-full max-w-[1020px] flex-col items-start justify-between gap-4 px-4 py-5 sm:px-10 sm:py-6">
         {/* Footer text + icon links */}
         <nav
           aria-label="Footer navigation"

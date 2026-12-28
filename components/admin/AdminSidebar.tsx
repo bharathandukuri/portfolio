@@ -182,23 +182,23 @@ export function AdminSidebar({
       </aside>
 
       {/* Mobile / Tablet Compact Admin Top Bar */}
-      <div className="sticky top-0 z-30 border-b border-tg-border bg-tg-nav-glass px-4 py-3 backdrop-blur-md min-[1020px]:hidden">
-        <div className="flex items-center justify-between gap-3">
+      <div className="sticky top-0 z-30 border-b border-tg-border bg-tg-nav-glass px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur-md sm:px-4 min-[1020px]:hidden">
+        <div className="flex items-center justify-between gap-2">
           <Link
             href="/admin"
-            className="flex items-center gap-2 font-mono text-sm font-semibold text-tg-strong"
+            className="flex min-w-0 items-center gap-2 font-mono text-sm font-semibold text-tg-strong"
           >
-            <RetroFloppyMark className="h-4 w-4" />
-            <span>{siteName} · admin</span>
+            <RetroFloppyMark className="h-4 w-4 shrink-0" />
+            <span className="truncate">{siteName} · admin</span>
           </Link>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <ColorSwatchPicker accent={accent} onChangeAccent={setAccent} />
             <button
               type="button"
               onClick={() => setTheme(isDark ? "light" : "dark")}
               aria-label="Toggle theme"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
             >
               {isDark ? (
                 <Sun className="h-4 w-4" />
@@ -209,7 +209,7 @@ export function AdminSidebar({
             <Link
               href="/"
               aria-label="View Live Site"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-tg-border bg-tg-card text-tg-text"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-tg-border bg-tg-card text-tg-text"
             >
               <ExternalLink className="h-3.5 w-3.5" />
             </Link>
@@ -217,7 +217,7 @@ export function AdminSidebar({
               type="button"
               onClick={onLogout}
               aria-label="Sign out"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-tg-border bg-tg-card text-tg-muted hover:text-destructive"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-tg-border bg-tg-card text-tg-muted hover:text-destructive"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -226,7 +226,7 @@ export function AdminSidebar({
 
         <nav
           aria-label="Mobile admin navigation"
-          className="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5"
+          className="mt-2.5 flex snap-x items-center gap-1.5 overflow-x-auto pb-1"
         >
           {ADMIN_ITEMS.map((item) => {
             const Icon = item.icon
@@ -237,7 +237,7 @@ export function AdminSidebar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`inline-flex shrink-0 snap-start items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
                   active
                     ? "border-tg-accent bg-tg-accent text-tg-accent-text"
                     : "border-tg-border bg-tg-card/80 text-tg-text"

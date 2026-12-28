@@ -25,6 +25,10 @@ import {
 } from "@/components/markdown-editor"
 import { MarkdownPreview } from "@/components/markdown-preview"
 import { SplitView } from "@/components/split-view"
+import {
+  HeroIllustration,
+  type HeroIllustrationKind,
+} from "@/components/portfolio/HeroIllustration"
 import { SkillBadgeIcon } from "@/components/portfolio/SkillBadgeIcon"
 import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
@@ -39,6 +43,7 @@ import {
   getApiErrorMessage,
   saveAdminProfile,
 } from "@/lib/api-client"
+import { useIsMobile } from "@/hooks/use-is-mobile"
 import type { SkillItem } from "@/lib/devicons"
 import type { PortfolioProfileData } from "@/lib/portfolio-repo"
 import { profileSchema } from "@/lib/schemas"
@@ -70,6 +75,7 @@ export function ProfileEditorTab({
   onSaved,
 }: ProfileEditorTabProps) {
   const queryClient = useQueryClient()
+  const isMobile = useIsMobile()
   const toastIdRef = React.useRef<string | number | undefined>(undefined)
 
   const [pickerState, setPickerState] = React.useState<{
@@ -85,6 +91,12 @@ export function ProfileEditorTab({
     file: File | null
     src: string | null
   }>({ open: false, expIndex: null, file: null, src: null })
+
+  const [heroImgEditor, setHeroImgEditor] = React.useState<{
+    open: boolean
+    file: File | null
+    src: string | null
+  }>({ open: false, file: null, src: null })
 
   const [moreAboutMode, setMoreAboutMode] =
     React.useState<MarkdownViewMode>("split")
@@ -304,6 +316,124 @@ export function ProfileEditorTab({
               </form.AppField>
             </div>
 
+            {/* Hero Illustration Selector */}
+            <form.Subscribe
+              selector={(s) => ({
+                kind: s.values.heroIllustration,
+                customUrl: s.values.heroIllustrationUrl,
+              })}
+            >
+              {({ kind, customUrl }) => {
+                const presets: Array<{
+                  id: HeroIllustrationKind
+                  label: string
+                }> = [
+                  { id: "moonknight", label: "Moon Knight" },
+                  { id: "crt", label: "Retro CRT Desk" },
+                  { id: "custom", label: "Custom Image" },
+                ]
+                return (
+                  <Field>
+                    <FieldLabel>Hero Illustration</FieldLabel>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {presets.map((preset) => {
+                        const active = kind === preset.id
+                        return (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() =>
+                              form.setFieldValue("heroIllustration", preset.id)
+                            }
+                            className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-colors ${
+                              active
+                                ? "border-tg-accent bg-tg-accent/10 ring-1 ring-tg-accent/40"
+                                : "border-tg-border bg-tg-bg/60 hover:border-tg-border-hover"
+                            }`}
+                          >
+                            <div className="flex h-20 w-24 items-center justify-center overflow-hidden rounded-lg bg-tg-card/60 p-1">
+                              {preset.id === "custom" ? (
+                                customUrl ? (
+                                  <HeroIllustration
+                                    kind="custom"
+                                    customUrl={customUrl}
+                                    className="h-full w-full object-contain"
+                                  />
+                                ) : (
+                                  <Upload className="h-5 w-5 text-tg-muted" />
+                                )
+                              ) : (
+                                <HeroIllustration
+                                  kind={preset.id}
+                                  className="h-full w-full object-contain"
+                                />
+                              )}
+                            </div>
+                            <span className="text-xs font-medium text-tg-strong">
+                              {preset.label}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+
+                    {kind === "custom" && (
+                      <div className="mt-2 flex flex-wrap items-end gap-2.5">
+                        <div className="min-w-[220px] flex-1">
+                          <form.AppField name="heroIllustrationUrl">
+                            {(field) => (
+                              <field.TextField
+                                label="Custom Illustration URL (or upload)"
+                                placeholder="https://example.com/illustration.png"
+                              />
+                            )}
+                          </form.AppField>
+                        </div>
+                        <label className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-tg-border bg-tg-card px-3 text-xs font-medium whitespace-nowrap text-tg-strong transition-colors hover:border-tg-accent hover:text-tg-accent">
+                          <Upload className="h-3.5 w-3.5" />
+                          <span>Upload</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0]
+                              e.target.value = ""
+                              if (!file || !file.type.startsWith("image/"))
+                                return
+                              setHeroImgEditor({
+                                open: true,
+                                file,
+                                src: null,
+                              })
+                            }}
+                          />
+                        </label>
+                        {customUrl && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon-sm"
+                            onClick={() =>
+                              setHeroImgEditor({
+                                open: true,
+                                file: null,
+                                src: customUrl,
+                              })
+                            }
+                            title="Crop & edit illustration"
+                            aria-label="Edit custom illustration"
+                          >
+                            <Crop className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </Field>
+                )
+              }}
+            </form.Subscribe>
+
             <form.AppField name="moreAbout">
               {(moreField) => {
                 const editorPane = (
@@ -377,11 +507,12 @@ export function ProfileEditorTab({
                         })}
                       </div>
                     </div>
-                    <div className="h-[380px] w-full overflow-hidden rounded-lg border border-tg-border bg-tg-card">
+                    <div className="h-[520px] w-full overflow-hidden rounded-lg border border-tg-border bg-tg-card md:h-[380px]">
                       {moreAboutMode === "edit" && editorPane}
                       {moreAboutMode === "preview" && previewPane}
                       {moreAboutMode === "split" && (
                         <SplitView
+                          orientation={isMobile ? "vertical" : "horizontal"}
                           firstPane={editorPane}
                           secondPane={previewPane}
                           withHandle
@@ -969,6 +1100,24 @@ export function ProfileEditorTab({
             )
           }
           setLogoEditor({ open: false, expIndex: null, file: null, src: null })
+        }}
+      />
+
+      <ImageEditorDialog
+        open={heroImgEditor.open}
+        onOpenChange={(open) => setHeroImgEditor((prev) => ({ ...prev, open }))}
+        title="Crop Hero Illustration (1:1)"
+        emptyTitle="Upload Hero Illustration"
+        initialFile={heroImgEditor.file}
+        initialSrc={heroImgEditor.src}
+        aspectPresets={["1:1"]}
+        defaultAspect="1:1"
+        allowAltText={false}
+        submitLabel="Apply Illustration"
+        onApply={(result) => {
+          form.setFieldValue("heroIllustration", "custom")
+          form.setFieldValue("heroIllustrationUrl", result.dataUrl)
+          setHeroImgEditor({ open: false, file: null, src: null })
         }}
       />
     </form>

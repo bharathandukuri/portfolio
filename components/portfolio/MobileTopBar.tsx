@@ -75,8 +75,8 @@ export function MobileTopBar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-tg-border bg-[var(--tg-nav-glass)] backdrop-blur-lg min-[1020px]:hidden">
-        <div className="flex h-[60px] items-center justify-between px-6">
+      <header className="sticky top-0 z-40 border-b border-tg-border bg-[var(--tg-nav-glass)] pt-[env(safe-area-inset-top)] backdrop-blur-lg min-[1020px]:hidden">
+        <div className="flex h-[56px] items-center justify-between px-4 sm:px-6">
           <Link
             href="/"
             className="flex items-center gap-2 font-mono text-sm font-semibold text-tg-strong"
@@ -85,12 +85,12 @@ export function MobileTopBar({
             <span>{profile.siteName}</span>
           </Link>
 
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <button
               type="button"
               onClick={onOpenSearch}
               aria-label="Search site"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -104,7 +104,7 @@ export function MobileTopBar({
               type="button"
               onClick={() => setTheme(isDark ? "light" : "dark")}
               aria-label="Toggle theme"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
             >
               {isDark ? (
                 <Sun className="h-4 w-4" />
@@ -117,7 +117,7 @@ export function MobileTopBar({
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
               aria-label="Toggle menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-md text-tg-muted hover:bg-tg-card hover:text-tg-strong"
             >
               {menuOpen ? (
                 <X className="h-4 w-4" />
@@ -138,7 +138,7 @@ export function MobileTopBar({
                 key={item.id}
                 href={item.href}
                 onClick={() => setMenuOpen(false)}
-                className={`rounded-md px-3 py-1 text-sm ${
+                className={`rounded-md px-3 py-1.5 text-sm ${
                   activeSection === item.id
                     ? "bg-tg-card font-semibold text-tg-accent"
                     : "text-tg-muted"

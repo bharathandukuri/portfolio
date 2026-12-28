@@ -8,6 +8,7 @@ import type {
   ProjectCategory,
   SkillGroup,
 } from "@/data/garden"
+import type { HeroIllustrationKind } from "@/components/portfolio/HeroIllustration"
 import { normalizeSkillItem, type SkillItem } from "./devicons"
 import { getDb } from "./db"
 import { slugifyInput } from "./slugify"
@@ -23,6 +24,8 @@ export interface PortfolioProfileData {
   tagline: string
   bioSummary: string
   moreAbout: string
+  heroIllustration: HeroIllustrationKind
+  heroIllustrationUrl?: string
   email: string
   githubUrl: string
   githubHandle: string
@@ -47,6 +50,8 @@ interface ProfileRow {
   tagline: string
   bio_summary: string
   more_about: string
+  hero_illustration: string
+  hero_illustration_url: string
   email: string
   github_url: string
   github_handle: string
@@ -148,8 +153,9 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
   const [profileRows, eduRows, expRows, skillRows] = await Promise.all([
     sql`
       SELECT site_name, author_short, full_name, sidebar_blurb,
-             greeting, tagline, bio_summary, more_about, email, github_url,
-             github_handle, linkedin_url
+             greeting, tagline, bio_summary, more_about,
+             hero_illustration, hero_illustration_url,
+             email, github_url, github_handle, linkedin_url
       FROM profile_settings WHERE id = 1
     `,
     sql`
@@ -177,6 +183,11 @@ export async function getPortfolioProfile(): Promise<PortfolioProfileData> {
     tagline: row.tagline,
     bioSummary: row.bio_summary,
     moreAbout: row.more_about ?? "",
+    heroIllustration:
+      row.hero_illustration === "crt" || row.hero_illustration === "custom"
+        ? row.hero_illustration
+        : "moonknight",
+    heroIllustrationUrl: row.hero_illustration_url || "",
     email: row.email,
     githubUrl: row.github_url,
     githubHandle: row.github_handle,
@@ -356,6 +367,8 @@ export async function savePortfolioProfile(
         tagline = ${input.tagline.trim()},
         bio_summary = ${input.bioSummary.trim()},
         more_about = ${input.moreAbout},
+        hero_illustration = ${input.heroIllustration ?? "moonknight"},
+        hero_illustration_url = ${input.heroIllustrationUrl?.trim() ?? ""},
         email = ${input.email.trim()},
         github_url = ${input.githubUrl.trim()},
         github_handle = ${input.githubHandle.trim()},
