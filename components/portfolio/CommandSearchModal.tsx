@@ -7,6 +7,7 @@ import {
   BookOpen,
   Compass,
   FolderGit2,
+  Lock,
   Moon,
   Music2,
   Search,
@@ -93,6 +94,17 @@ function SearchDialogContent({
         run: () => {
           onClose()
           router.push("/songs")
+        },
+      },
+      {
+        id: "page-admin",
+        group: "Pages",
+        title: "Admin Studio",
+        meta: "/admin",
+        icon: <Lock className="h-4 w-4 text-tg-accent" />,
+        run: () => {
+          onClose()
+          router.push("/admin")
         },
       },
       ...projects.map((project) => ({
